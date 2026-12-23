@@ -4,7 +4,7 @@ Everything worked out about Trails before the spec, compiled so a spec author
 (person or agent) can start cold. These notes feed [`SPEC.md`](../../SPEC.md);
 they are not the spec.
 
-`status: pre-spec` · compiled 2026-12-22 · "trails" is a working name
+`status: pre-spec` · compiled 2026-12-22, updated 2026-12-23 · "trails" is a working name
 (see [D-23](decisions.md#d-23--trails-is-the-working-name-only)).
 
 ## What Trails is
@@ -56,7 +56,7 @@ not be built against until answered.
 ## Where this came from
 
 Compiled from the ai-development channel's discussion (2026-12-18 to
-2026-12-22), two research docs ("Trails: prior art and the gap" and "Trails
+2026-12-23), two research docs ("Trails: prior art and the gap" and "Trails
 v1: recommended tech stack", folded into [`prior-art.md`](prior-art.md),
 [`evaluation.md`](evaluation.md) and [`stack.md`](stack.md)), and the
 whiteboard "Footprints, trails, cairns, maps" ([`origins.md`](origins.md)).

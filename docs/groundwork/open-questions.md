@@ -22,7 +22,8 @@ Reif: plumbing first, then test (D-11). Still to pin down for the spec:
 - **How a new prompt matches past walks.** By the files the agent opens (the
   blaze model), by the files or intent tag it passes to the query tool, or by
   words? Without a model, word matching is crude (R-16). Asked 2026-12-18,
-  not answered.
+  not answered. With prompts committed (D-27), plain keyword matching becomes
+  possible (R-19).
 - **What turns footprints into a trail:** repetition, recency, or how many
   separate walks agree? (Whiteboard question, 2026-12-18.) R-10 proposes
   support counted in walks and decay by later walks.
@@ -33,13 +34,27 @@ Reif: plumbing first, then test (D-11). Still to pin down for the spec:
 
 ## Cairns and intent
 
-- **Cairn format.** The May 2026 idea was `INTENT:` / `SCOPE:` commit footers;
-  the stack research assumed a `Trail:` git trailer (R-10). Which, and what it
-  holds?
-- **Who places a cairn.** An agent, a person, or both? Must it be
-  deliberate (D-2 says "intentional")?
+- **Cairns in v1 at all?** Reif is on the fence (D-26). The middle path
+  proposed on 2026-12-23: the store knows a cairn record and one command
+  places it, nothing more; testing then shows whether decay ever buries
+  something that mattered.
+- **Model-written why, or a bare marker?** R-18's record has a capped "why".
+  When an agent places a cairn, that is model-written text in the store
+  (D-10, D-14). Asked 2026-12-23, not answered.
+- **Do commit footers still count?** A cairn is now a tool call (D-25). Do the
+  May 2026 `INTENT:` / `SCOPE:` footers, or a `Trail:` trailer, also count as
+  cairns, or drop out?
 - **Where walk intent labels come from.** R-4 proposes existing text only:
   commit message, branch, task title. Confirm.
+
+## Prompts and trailheads
+
+- **Default for the prompt switch** (D-27): full, keywords or off (R-20)?
+- **What groups trailheads** (R-19): destination, branch or issue title,
+  prompt keywords, or a mix? Reif asked whether trailheads should be cairns;
+  the recommendation is no.
+- **Private prompt store** (later version, D-28): where it lives and who holds
+  the HMAC key (R-21). v1 only leaves room in the walk format.
 
 ## Store and history
 
@@ -50,8 +65,9 @@ Reif: plumbing first, then test (D-11). Still to pin down for the spec:
   (git rename detection at compile time)?
 - **Deleted code.** D-7 says deletions are trails and history is kept. Does a
   deleted file still appear in blazes or queries, and for how long?
-- **Privacy of paths and line ranges.** R-5 keeps prompts and code out. Is a
-  record of which files were read, by walk, acceptable on public repos?
+- **Privacy of paths and line ranges.** R-5 keeps code out; prompts are a
+  config switch (D-27). Is a record of which files were read, by walk,
+  acceptable on public repos?
 
 ## Goals not yet designed
 
