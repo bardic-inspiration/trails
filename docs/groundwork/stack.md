@@ -70,7 +70,8 @@ Capture rules that follow from the decisions:
 - **Walks:** `UserPromptSubmit` opens a walk and `Stop` closes it, so one walk
   is one prompt (D-21). Subagent reads join the parent's walk through the
   shared session id (D-18).
-- **Never stored:** prompts, tool output, file contents, absolute paths (R-5).
+- **Never stored:** tool output, file contents, absolute paths (R-5).
+  Prompts depend on a config switch (D-27, R-20).
 
 Not verified: whether Codex fires hooks for any built-in read tool, whether
 Cursor's `postToolUse` fires on reads, and whether Copilot CLI and Cursor
@@ -117,8 +118,8 @@ duplicates if two branches pack the same walks.
 - Git is read by calling the `git` command; a pure-Rust git library can
   replace it if that proves slow.
 - v1 rules are R-10 in [`decisions.md`](decisions.md#r-10--compiler-v1-rules).
-  The cairn rule there assumes a `Trail:` git trailer in commit messages;
-  the cairn format is still open.
+  It was written assuming a `Trail:` git trailer in commit messages; since
+  2026-12-23 a cairn is a tool call (D-25), with its shape in R-18.
 
 ## Delivery
 
@@ -190,8 +191,8 @@ and test forks can be compared on exploration tokens and pass rate.
   fork); `--before <commit>` builds trails only from walks that started before
   a commit.
 
-Then: slice 2 adds the MCP server and skill, `trails pack`, and cairns from
-commit trailers; slice 3 a Codex adapter, then whichever of Cursor, Copilot
+Then: slice 2 adds the MCP server and skill, `trails pack`, and cairns (R-18,
+if they ship); slice 3 a Codex adapter, then whichever of Cursor, Copilot
 CLI or Gemini CLI people ask for. Packaging (plugin, Homebrew, release
 binaries) once slice 1 holds up.
 

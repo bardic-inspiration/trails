@@ -14,7 +14,7 @@ maps are curated.
 | **Walk** | Every footstep in service of one prompt. A subagent's footsteps join its parent's walk. | Decided ([D-21](decisions.md#d-21--a-walk-is-one-prompt), [D-18](decisions.md#d-18--every-agent-counts-behavior-is-the-filter)). |
 | **Walk file** | The committed record of one walk: one file, written once when the walk ends, never edited. Lives in the working tree. | Location decided ([D-20](decisions.md#d-20--walk-files-live-in-the-working-tree)); format recommended ([R-7](decisions.md#r-7--one-jsonl-file-per-walk)). |
 | **Trail** | What emerges when many walks keep crossing the same files in roughly the same order. Never stored; computed by the compiler. Strengthens with repetition, fades with disuse ("grows over"). Insertions and deletions both make trails. | Concept decided ([D-1](decisions.md#d-1--intent-as-data-is-an-emergent-pattern), [D-7](decisions.md#d-7--insertions-and-deletions-are-both-trails-history-is-kept)); scoring recommended. |
-| **Cairn** | "an intentional marker at a point that signals the presence of a trail worth keeping, whether or not it has been traveled recently." A hold against decay. | Definition decided ([D-2](decisions.md#d-2--what-a-cairn-is)); its form (commit footer or trailer) is open. |
+| **Cairn** | "an intentional marker at a point that signals the presence of a trail worth keeping, whether or not it has been traveled recently." Placed on purpose by a user or an agent, through a tool call; makes a trail more resistant to decay (it modulates decay, it doesn't override it). | Definition decided ([D-2](decisions.md#d-2--what-a-cairn-is)); a tool call ([D-25](decisions.md#d-25--a-cairn-is-a-tool-call)); record shape recommended ([R-18](decisions.md#r-18--cairn-shape)); whether v1 has cairns is open. |
 | **Blaze** | A short note a hook adds when an agent opens a file, drawn from the trails: "walks that read this usually also needed Y; Z was a dead end." Named by Reif after "the colored blazes on a trail that correspond to the map." The read is the query. | Decided as the primary delivery ([D-16](decisions.md#d-16--blazes-read-triggered-notes)); rules recommended. |
 | **Map** | Curated wayfinding: the layer people or tools build on purpose (CAC's maps and routes are the example). Trails could feed maps; it does not author them. | Framing term. |
 | **Compiler** | The deterministic step that turns walk files plus git history into the index that blazes and queries read. No model. | Decided ([D-8](decisions.md#d-8--a-compiler-turns-the-store-into-a-report), [D-14](decisions.md#d-14--no-model-anywhere-inside-trails)). |
@@ -24,4 +24,24 @@ maps are curated.
 | **Heat** | A file's strength on the trails: reads weigh less than edits, fading with the number of later walks, not calendar time. | Recommended ([R-10](decisions.md#r-10--compiler-v1-rules)). |
 | **Read-before-edit link** | A file read earlier in a walk that then edits another file links the two. Support counts walks, not reads. | Recommended ([R-10](decisions.md#r-10--compiler-v1-rules)). |
 | **Dead end** | A file read in walks that never led to an edit linked to it. | Recommended ([R-10](decisions.md#r-10--compiler-v1-rules)). |
+| **Trailhead** | Where walks with a similar ask usually started. Computed by the compiler at query time from walks' first footsteps; not a cairn. | Recommended ([R-17](decisions.md#r-17--report-signals-trailheads-worn-paths-overgrowth), [R-19](decisions.md#r-19--trailheads-are-computed-not-cairns)). |
+| **Worn path** | Files usually read together, so one read suggests the next. | Recommended ([R-17](decisions.md#r-17--report-signals-trailheads-worn-paths-overgrowth)). |
+| **Overgrowth** | An area no walk has crossed lately; a hint it may be stale or abandoned. | Recommended ([R-17](decisions.md#r-17--report-signals-trailheads-worn-paths-overgrowth)). |
 | **Desire line** | Landscape-architecture term for a path worn by use rather than designed. The real-world model for a trail. | Framing term. |
+
+## Intent, in three layers
+
+A framing proposed on 2026-12-23 for what "intent" means once many people work
+with many agents (recommended, not decided):
+
+- **Asked intent:** what one person wanted from one session. It lives in the
+  prompt, issue or spec, and belongs to a task as much as to a person.
+- **Enacted intent:** what the agent actually did for that ask: the walk. It
+  can drift from the ask.
+- **Collective intent:** the pattern across many walks by many people and
+  agents. Nobody states it. This is "intent as data" (D-1).
+
+"Intentional" belongs to deliberate marks: cairns, commit footers, specs,
+decisions. Footsteps are incidental. Trails' bet is that behavior shows
+collective intent without asking anyone, and that conflicting intents show up
+as trails that diverge.

@@ -5,6 +5,9 @@ how the pieces fit; the reasons and the status of each piece live in
 [`decisions.md`](decisions.md), and implementation detail in
 [`stack.md`](stack.md). Terms are defined in [`vocabulary.md`](vocabulary.md).
 
+One rule runs through all four stages: hand the agent evidence, never process
+(D-24).
+
 ```
  agent hooks ──► footsteps ──► walk file ──► git ──► compiler ──► index ──► blazes, query
   (capture)      (pending,      (.trails/,    (push,   (walks +     (local     (deliver)
@@ -25,15 +28,17 @@ Claude Code hooks only for v1, no daemon, no git hooks (R-6).
 When a walk ends, its footsteps are folded into one walk file in the working
 tree, where it shows in `git status` and goes in with the next ordinary
 commit (D-6, D-20). Recommended: one JSONL file per walk so merges never
-conflict (R-7). Prompts, transcripts and code are never stored (R-5).
+conflict (R-7). Transcripts and code are never stored (R-5). Prompts are
+stored or not by a config switch (D-27, R-20); a later version may keep them in
+a private store behind keys (D-28, R-21).
 
 ## 3. Compile
 
 A deterministic compiler reads every walk file plus `git log` and writes a
 local index (D-8, R-8). Nothing is erased; fading is computed (D-7, R-3).
 Recommended v1 outputs (R-10): heat, read-before-edit links, dead ends,
-insertions and deletions from the diff, cairn-pinned walks, and a git
-co-change baseline. Rules are versioned so one history can be recompiled while
+insertions and deletions from the diff, cairns slowing decay on their targets
+(R-18), and a git co-change baseline. Rules are versioned so one history can be recompiled while
 testing.
 
 ## 4. Deliver
@@ -45,6 +50,10 @@ Two channels, both reading the same index, neither producing markdown (D-15):
   nothing otherwise (R-11, R-14). The read is the query.
 - **Query tool** (R-12): the agent passes starting points and a token budget
   and gets a ranked list back. CLI first, MCP later.
+
+Proposed signals for both: trailheads, worn paths and overgrowth (R-17, R-19).
+Cairns, if they ship, are placed through a tool call (D-25) and show up as
+blazes (R-18).
 
 ## Who provides what
 
