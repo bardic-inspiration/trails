@@ -39,6 +39,8 @@ walks overlap, and it fades without use.
 So a cairn is the one thing allowed to override decay. Its physical form is
 open ([open questions](open-questions.md#cairns-and-intent)).
 
+Manual follow-up 2026-12-23: Cairns don't *override* decay, they modulate it. Trails emerge deterministically from agent behavior, but a cairn is a marker added deliberately (either by the user, or by an agent) that makes a trail more resistant to decay.
+
 ### D-3 — For agents, not visualization
 
 `2026-12-18` · Reif
