@@ -137,7 +137,7 @@ branches ("Totally hear you on the sqlite bit"), which led to
 > 'cheaper without performance loss' is a good win condition"
 
 How to test it: [`evaluation.md`](evaluation.md). The margin for
-"significantly lower" is open.
+"significantly lower" is set for the MVP by D-35.
 
 ### D-14 — No model anywhere inside Trails
 
@@ -275,8 +275,7 @@ Trails writes the record deterministically. Proposed shape:
 > least not widely."
 
 On v1: "I'm on the fence as to whether to keep it for v1, but let's explore
-the idea more." Whether cairns ship in v1 is open
-([open questions](open-questions.md#cairns-and-intent)).
+the idea more." Settled by D-37: stubbed, not built.
 
 ### D-27 — Prompts can be committed, behind a config switch
 
@@ -346,8 +345,7 @@ what's most useful as it goes." He answered "Agreed." to this proposal:
 
 A full map up front costs tokens every session on parts the task never
 touches, and is the "more markdown" outcome D-15 rules out. The prompt-time
-layer reverses part of [R-16](#r-16--left-out-of-v1); whether it is in v1 is
-open ([open questions](open-questions.md#what-the-report-says)).
+layer reverses part of [R-16](#r-16--left-out-of-v1); D-36 puts it in the MVP.
 
 ### D-32 — FYI, not a contract
 
@@ -385,6 +383,63 @@ Fitting it to the repo: [R-25](#r-25--thresholds-come-from-the-repo-not-fixed-de
 
 Large enterprise repos are not the MVP's target. What follows for the MVP:
 [R-27](#r-27--what-the-mvp-audience-implies).
+
+### D-35 — The MVP may score up to 10 points lower
+
+`2026-12-29` · Reif
+
+Sets the margin for "without scoring significantly lower" (D-13). Reif said
+"yes" to 10 points for the MVP, stated openly and tightened later. Ten points
+takes about 60 to 120 paired runs to confirm; 2 points takes about 1,400 to
+2,900 ([the sums](../mvp-brief.md#how-well-know-it-works)).
+
+### D-36 — The prompt-time overview is in the MVP
+
+`2026-12-29` · Reif
+
+Reif's "OK" to including it, built last, behind a switch, and kept only if the
+paired runs favor it. It is the only layer that can point to a new file nobody
+has opened (D-29). Settles what D-31 left open and replaces that part of R-16.
+
+### D-37 — Cairns are stubbed, not built, in the first version
+
+`2026-12-29` · Reif
+
+> "leave out of first version, stub out"
+
+The walk store reserves the record; no command places one and nothing reads
+it. Settles what D-26 left open.
+
+### D-38 — The MVP stores no prompts
+
+`2026-12-29` · Reif
+
+Reif's "OK" to leaving stored prompts, and the switch from D-27, out of the
+MVP. On a public repo a stored prompt is public for good, and storing them
+calls for a secret scan (R-20). The walk format keeps room for them (R-21).
+Until then the overview matches the prompt's words against file paths and
+commit messages.
+
+### D-39 — ttrpg-library is the first test repo
+
+`2026-12-29` · Reif, choice delegated
+
+> "use core or ttrpg-library as the first repo. your call"
+
+Picked ttrpg-library. Both are public TypeScript repos of about 100,000 lines
+built with Claude Code, but its history gives a fairer test. Counted on `main`
+on 2026-12-29:
+
+| | ttrpg-library | core |
+|---|---|---|
+| Commits on `main` | 439 | 61 |
+| Of those, touching 2 to 30 files | 316 | 43 |
+| Code files that already existed on Dec 15 | 493 of 885 | 63 of 336 |
+
+The git-only comparison needs many ordinary commits to learn from, and walks
+only help if the files they crossed still exist. core was largely rebuilt in
+December. Its strong test suite makes it a good second repo with a different
+profile (D-33).
 
 ## Recommended, not confirmed
 
@@ -522,7 +577,7 @@ Trace records; any UI; network calls and telemetry; packing and pruning until
 growth is measured. Full list: [`stack.md`](stack.md#left-out-of-v1).
 
 Prompt-time injection: reopened on 2026-12-23 by D-31 (a small prompt-time
-overview); whether it is in v1 is open.
+overview); in the MVP by D-36.
 
 ### R-17 — Report signals: trailheads, worn paths, overgrowth
 
@@ -726,6 +781,27 @@ needing LFS), worth remembering as walk files pile up.
   forked freely for control and test runs.
 - **Anticipate scale cheaply:** keep walk files append-only and compactable
   (R-7, `trails pack` in R-13), so a busy repo doesn't hit a wall.
+
+### R-28 — Record reads and edits made through the shell
+
+`2026-12-29` · proposed, from looking at real sessions
+
+Changes R-6 and the capture rules in [`stack.md`](stack.md#capture-across-agents),
+which log only Claude Code's Read, Edit and Write tools. In nine cloud sessions
+on ttrpg-library and core (one page of each transcript),
+two file reads used the Read tool, about 40 shell commands read files with
+`sed -n`, `cat` and the like, and no edit used Edit or Write. As planned, the
+hooks would have recorded almost nothing.
+
+- **Reads:** parse file paths and line ranges out of the common read commands.
+  Approximate; an unrecognized command is skipped, not guessed.
+- **Edits:** compare the working tree before and after a shell command, since
+  scripts can write files in ways no parser will catch.
+- **Searches** through the shell stay out (D-17).
+
+The hooks already run on shell commands and can answer them with a blaze. It
+moves the shell parser planned for Codex in slice 3 into the first slice. Not
+checked: sessions run on a local machine, which may use the Read tool more.
 
 ## Superseded
 

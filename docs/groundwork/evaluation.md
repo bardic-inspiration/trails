@@ -3,7 +3,7 @@
 The win condition is decided (D-13): "demonstrably cut exploration without
 scoring significantly lower on a variety of benchmarks." This file holds the
 reasoning behind it and the test designs discussed. The designs are
-proposals; the margin, repos and benchmarks are open
+proposals; the margin (D-35) and first repo (D-39) are decided, the rest is open
 ([open questions](open-questions.md#evaluation)).
 
 ## Precise and efficient reads
@@ -47,7 +47,7 @@ story.
 
 A non-inferiority test: the same agent, model and tasks with and without
 Trails. Trails must cut tokens and turns spent before the first edit while the
-solve rate stays within a set margin (2 points was suggested; not decided).
+solve rate stays within a set margin (10 points for the MVP, D-35).
 
 **Baselines that matter:** no map, a git co-change map, and a structural repo
 map. Beating no map proves the saving; beating co-change proves agent behavior

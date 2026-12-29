@@ -24,7 +24,7 @@ record a read and add a note next to it.
 | Committed store | `.trails/walks/<year-month>/<walk id>.jsonl`, one new file per walk, never edited | Two branches never touch the same file, so merges are clean on every host | One shared log with `merge=union` (GitHub's web merge ignores it) |
 | Local index | SQLite at `.git/trails/index.db`, rebuilt when the set of walk files changes | Never committed, shared by worktrees, 0.1 ms per lookup measured | Recompiling in memory per call |
 | Compiler | Plain Rust over walk events plus `git log`; versioned rules, parameters as flags | Deterministic, recompilable while testing | A Datalog or SQL rules engine |
-| Delivery | Blazes in the hook's own reply, plus `trails query` (CLI, JSON); MCP in slice 2 | The read that triggers the hook is the query | Prompt-time injection (reopened by D-31 as a small overview; v1 open) |
+| Delivery | Blazes in the hook's own reply, plus `trails query` (CLI, JSON); MCP in slice 2 | The read that triggers the hook is the query | Prompt-time injection (added back by D-36 as a small overview) |
 
 ## Rust or Go
 
@@ -64,7 +64,8 @@ agent-neutral.
 
 Capture rules that follow from the decisions:
 
-- **Footsteps:** Read, Edit, Write and NotebookEdit calls, with repo-relative
+- **Footsteps:** Read, Edit, Write and NotebookEdit calls (R-28 recommends
+  adding reads and edits made through the shell), with repo-relative
   path and the read's line range. Grep, Glob and directory listings are not
   recorded (D-17).
 - **Walks:** `UserPromptSubmit` opens a walk and `Stop` closes it, so one walk
@@ -167,7 +168,7 @@ there is proof that trails help.
   user's own `git push`.
 - Prompt-time injection; matching a prompt to trails without a model is too
   crude. Reopened 2026-12-23: D-31 adds a small keyword-matched overview at
-  prompt time; whether it is in v1 is open.
+  prompt time, and D-36 puts it in the MVP.
 - Packing and pruning, until growth is measured on real use.
 
 ## Thin first slice

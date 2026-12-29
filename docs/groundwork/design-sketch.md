@@ -53,7 +53,7 @@ markdown (D-15):
 
 - **Prompt-time overview** (D-31): a few hundred tokens of likely starting
   files and recently changed, little-walked files, keyword matched from the
-  prompt. Whether it is in v1 is open.
+  prompt. In the MVP, behind a switch (D-36).
 
 - **Blazes** (D-16): when an agent opens a file, the same hook that records the
   read answers with a one- or two-line note if the trail is strong, and says
@@ -62,7 +62,8 @@ markdown (D-15):
   and gets a ranked list back. CLI first, MCP later.
 
 Proposed signals for all three, as plain numbers with sample sizes (R-23): trailheads, worn paths and overgrowth (R-17, R-19).
-Cairns, if they ship, are placed through a tool call (D-25) and show up as
+Cairns are stubbed in the first version (D-37); later they are placed through a
+tool call (D-25) and show up as
 blazes (R-18).
 
 ## Who provides what
