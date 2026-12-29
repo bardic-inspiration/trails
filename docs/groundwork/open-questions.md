@@ -1,14 +1,12 @@
 # Open questions
 
-Everything still undecided, in one list. Don't build against these. Each
-names where it came from and, where one exists, the recommendation on the
-table. When the spec settles one, move the answer into `SPEC.md` and the
-rationale into the PR description.
+Research questions and candidate answers. The [spec](../../SPEC.md) settles
+v1 behavior. Its [open questions](../../SPEC.md#boundaries-and-open-questions)
+identify the decisions still needed for release.
 
-## Raised directly with Reif, waiting on him
+## Owner questions
 
-- **Shell capture in the first slice?** R-28 recommends it; without it the
-  hooks miss most reads and edits. (2026-12-29.)
+- **Shell capture** is in scope for both hosts under the [literal grammar](../../spec/shell.md).
 - **Repo growth on big teams.** Is ~1.2 MB a year per active developer
   acceptable, or should old raw walks expire after `trails pack`? (2026-12-22.)
 - **The final name.** "trails" is the working name (D-23).
@@ -93,7 +91,5 @@ design serves navigation; for the other two only directions exist
   not designed.
 - **Reading other tools' records** (Entire checkpoints, Agent Trace) as
   inputs: left out of v1 (R-16). Later?
-- **Agents after Claude Code.** Codex next (needs shell-command parsing for
-  reads), then others. Unverified: whether Codex fires hooks for a built-in
-  read tool, whether Cursor's `postToolUse` fires on reads, whether Copilot
+- **Agents beyond Claude Code and Codex.** Unverified: whether Cursor's `postToolUse` fires on reads, whether Copilot
   CLI and Cursor accept Claude Code hook payloads unchanged.

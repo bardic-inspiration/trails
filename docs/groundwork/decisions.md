@@ -440,10 +440,10 @@ only help if the files they crossed still exist. core was largely rebuilt in
 December. Its strong test suite makes it a good second repo with a different
 profile (D-33).
 
-## Recommended, not confirmed
+## Research recommendations
 
-Each came out of discussion or research. Reif has not said yes or no unless
-noted.
+These are dated proposals. The [v1 contract](../../SPEC.md) includes both
+hosts and conservative shell capture. R-6's rollout order does not apply.
 
 ### R-1 — Grain: footstep, walk, commit
 
