@@ -27,8 +27,14 @@ Reif: plumbing first, then test (D-11). Still to pin down for the spec:
 - **What turns footprints into a trail:** repetition, recency, or how many
   separate walks agree? (Whiteboard question, 2026-12-18.) R-10 proposes
   support counted in walks and decay by later walks.
-- **Layering.** Reif floated a layered map "so you can narrow in" (D-4). Does
-  that become query parameters (scope, budget), or something else?
+- **Prompt-time overview in v1?** D-31 agreed on layered delivery, which
+  brings back prompt-time injection that R-16 left out of v1. In v1, or
+  slice 2?
+- **Recency details** (R-22): how change age is measured (added, last
+  changed, or both), how much current-branch walks count, and where the
+  region boundaries sit.
+- **When Trails stays quiet** (R-25): the minimum walk count before it says
+  anything, and whether that is relative to repo size.
 - **Line ranges vs symbols** in footsteps and reports. v1 recommends line
   ranges only (R-16).
 
@@ -83,6 +89,8 @@ design serves navigation; for the other two only directions exist
 
 - **The margin** for "without scoring significantly lower" (D-13). 2 points
   was suggested.
+- **The missed-files limit** (R-24): how many late or missed files are
+  acceptable for a given saving in read tokens.
 - **Which benchmarks and repos.** Benchmarks with history, paired forks, or
   both; how many specs, repos and repeat runs ([`evaluation.md`](evaluation.md)).
 - **How many real walks** before Trails beats a git-only co-change map, and

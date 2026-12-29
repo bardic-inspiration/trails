@@ -88,6 +88,24 @@ To keep it fair (proposed):
   how far the diff strays outside the spec (drift, which gives a number for
   Reif's drift-control goal).
 
+## Weight and repo profiles
+
+Proposed 2026-12-23, following D-29, D-32 and D-33:
+
+- **Missed files** as a second headline metric beside read tokens saved:
+  files the final change needed (edited, or required to pass tests) that the
+  agent found late or never read. Sweep the tunable weight (R-24) and report
+  where read tokens drop most before missed files climb.
+- **Novel-feature and refactor tasks** in the benchmark on purpose, since
+  that's where Trails is most likely to hurt (D-29).
+- **Delivery variants:** no prompt-time layer, the small overview, and a full
+  map (D-31), to see which cuts exploration.
+- **Strata by repo profile:** large and tangled, mid-size and focused, small;
+  results per profile, not one average (D-33, R-25).
+- **Corpus:** open source repos from a solo developer up to a small-medium
+  team (D-34), and an early measure of how few walks Trails needs before it
+  helps (R-27).
+
 ## Trails for projects built without it
 
 Reif, 2026-12-19: "can you generate trails retroactively … Sure would be of

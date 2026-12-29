@@ -300,6 +300,92 @@ database instead of the prompts themselves. After the design in
 
 > "This sounds like a later version feature to stub out, not develop in v1."
 
+### D-29 — Recency needs weight
+
+`2026-12-23` · Reif
+
+> "if an agent is building a new feature or doing a major refactor that is
+> different from the established paths, or if critical docs were recently
+> added but not yet visited/made into a worn "trail", if presented a certain
+> way, the trails data could be counterproductive. … especially in the case
+> where new, important things have been added but not well traveled, I think
+> there's a problem to solve. Recency needs some weight."
+
+The weak spot of any popularity signal: what's worn stays worn, and new ground
+looks like nothing. Proposed answer: [R-22](#r-22--two-numbers-per-file-walk-count-and-change-age).
+
+### D-30 — Two signals, kept apart; the metaphor is shorthand for math
+
+`2026-12-23` · Reif
+
+> "An expert tracker is going to notice fresh tracks alongside well worn
+> trails. They say two different things. Their combination says something
+> more."
+
+> "We can informally name those four classifications/profiles for the sake of
+> our design iteration, but let's make sure not to overapply the metaphor
+> prose where we're really talking about math applied to data."
+
+So how much a file is walked and how recently it changed stay separate
+signals, and the report can draw meaning from the pair. Names like "worn" or
+"fresh ground" are working labels; the spec states the numbers.
+
+### D-31 — Layered delivery, not one big map
+
+`2026-12-23` · Reif
+
+Reif asked: "Do we start with a high level repo overview, then narrow in to the
+file and code level, or just put it all in a map and rely on the agent to find
+what's most useful as it goes." He answered "Agreed." to this proposal:
+
+1. **At prompt time:** a short, bounded overview (a few hundred tokens) of
+   likely starting files for this prompt, plus recently changed, little-walked
+   files nearby. Matched by keyword from the prompt-submit hook, no model.
+2. **On read:** a one-line blaze for the file just opened (D-16).
+3. **On request:** the query tool for anything deeper (R-12).
+
+A full map up front costs tokens every session on parts the task never
+touches, and is the "more markdown" outcome D-15 rules out. The prompt-time
+layer reverses part of [R-16](#r-16--left-out-of-v1); whether it is in v1 is
+open ([open questions](open-questions.md#what-the-report-says)).
+
+### D-32 — FYI, not a contract
+
+`2026-12-23` · Reif
+
+> "presenting this data as a FYI, not a contract, is an important gradient to
+> understand. It needs to be heavy enough to be useful (as in, cut read
+> tokens), but not so heavy that it causes an agent to miss critical files, or
+> files that become critical later in the session"
+
+How to keep it that way: [R-23](#r-23--present-it-as-information-not-instructions).
+
+### D-33 — Optimize read tokens saved against missed files, per repo profile
+
+`2026-12-23` · Reif
+
+On the trade-off between read tokens saved and files the agent missed:
+
+> "Right, that's what we're optimizing for. I expect it varies with codebase
+> size, complexity, and cohesiveness, and more. A massive slop spaghetti repo
+> (or the codebase of a 30 year old enterprise that recently unleashed the
+> agentic firehouse) will have a different profile than a tightly focused dev
+> team's startup project from 2027, or a solo dev's indie game."
+
+Measuring it: [R-24](#r-24--tune-the-weight-against-a-missed-files-metric).
+Fitting it to the repo: [R-25](#r-25--thresholds-come-from-the-repo-not-fixed-defaults).
+
+### D-34 — MVP audience: open source, solo dev to small-medium team
+
+`2026-12-23` · Reif
+
+> "to get our MVP in working order, we're targeting open source projects from
+> the solo dev up to a small-medium sized team. We can and should anticipate
+> scale"
+
+Large enterprise repos are not the MVP's target. What follows for the MVP:
+[R-27](#r-27--what-the-mvp-audience-implies).
+
 ## Recommended, not confirmed
 
 Each came out of discussion or research. Reif has not said yes or no unless
@@ -435,6 +521,9 @@ symbols and parsing (tree-sitter, language servers); reading Entire or Agent
 Trace records; any UI; network calls and telemetry; packing and pruning until
 growth is measured. Full list: [`stack.md`](stack.md#left-out-of-v1).
 
+Prompt-time injection: reopened on 2026-12-23 by D-31 (a small prompt-time
+overview); whether it is in v1 is open.
+
 ### R-17 — Report signals: trailheads, worn paths, overgrowth
 
 `2026-12-23` · proposed in discussion, following D-24
@@ -536,6 +625,107 @@ LFS's pointer files:
   stops resolving.
 
 Cost: the first part of Trails that isn't just files in the repo.
+
+### R-22 — Two numbers per file: walk count and change age
+
+`2026-12-23` · proposed, following D-29 and D-30
+
+Each file or range gets two separate numbers: a **decayed walk count** (how
+much agents have read or edited it, weighted toward recent walks, R-3) and a
+**change age** from git (how long since it was added or last changed). Working
+labels for regions of that space:
+
+| Label | Walk count | Change age |
+|---|---|---|
+| Worn | high, recent | any |
+| Overgrown (R-17's overgrowth) | high, but not lately | any |
+| Fresh ground | low or zero | recent |
+| Off-trail | the current walk has left all walked paths | any |
+
+What the pair says that neither says alone:
+
+- High walk count, recent change: an area agents rely on just moved; their old
+  reading habits may be wrong there. Worth a closer look, not a faster one.
+- Low walk count, recent change: new material nobody has used yet (the
+  new-docs case in D-29).
+- High walk count, old change: stable and well understood.
+- Walks drifting off a path after a change: the change rerouted work; visible
+  only by comparing the two over time.
+
+Also: walks on the current branch count more, so a refactor branch wears its
+own trail within a few prompts; and counts are shown with zeros ("0 walks,
+added 2 days ago"), never as a ranked list where unwalked files drop off.
+
+### R-23 — Present it as information, not instructions
+
+`2026-12-23` · proposed, following D-32
+
+- **Additive only:** Trails says where to look first, never what to skip. A
+  file it doesn't mention is as reachable as it is today, so the worst case is
+  the agent's normal search.
+- **Plain numbers, no imperatives:** "41 walks, last changed 3 days ago", not
+  "start here" or "ignore this". Agents weigh numbers; they tend to obey
+  instructions. (Supersedes the "start here" wording in R-12.)
+- **Sample size shown:** 2 walks and 200 walks must not read with the same
+  confidence.
+- **Follows the session:** a blaze on every read reflects where the agent is
+  now, so a file that becomes critical mid-session shows up then, not only in
+  the prompt-time guess.
+
+### R-24 — Tune the weight against a missed-files metric
+
+`2026-12-23` · proposed, following D-32 and D-33
+
+Treat the weight as a few tunable numbers (how many files the overview lists,
+how much a blaze says, the thresholds between R-22's regions) and sweep them in
+the benchmark. Two metrics against each other:
+
+- **Read tokens saved** against the control run.
+- **Missed files:** files the final change needed (edited, or required to pass
+  tests) that the agent found late or never read.
+
+The target setting is where read tokens drop most before missed files start to
+climb. Details: [`evaluation.md`](evaluation.md#weight-and-repo-profiles).
+
+### R-25 — Thresholds come from the repo, not fixed defaults
+
+`2026-12-23` · proposed, following D-33
+
+Trails measures the repo it is in and sets thresholds from the data, still with
+no model:
+
+- **Size:** files and lines an agent could read.
+- **Concentration:** how unevenly walks spread across files.
+- **Clustering:** how reliably the same files are read together.
+- **Churn:** how fast files change relative to how often they're walked; high
+  churn means faster decay.
+
+Thresholds become relative ("top few percent by walk count here"). Below some
+walk count, Trails stays quiet; on a small repo the agent may read most of it
+anyway, and that is an honest result.
+
+### R-26 — Record the same everywhere; adapt only in the compiler
+
+`2026-12-23` · proposed, from Reif's point that git "works like a charm for all
+these cases"
+
+Git fits every kind of repo because it records facts and leaves judgment to
+its users. Trails borrows the split: the walk store records what happened, the
+same way in every repo; all variation between repo profiles lives in the
+compiler's interpretation, which is adaptive and configurable. Caveat (Reif:
+"Fair point"): git has scale edges of its own (huge monorepos, binaries
+needing LFS), worth remembering as walk files pile up.
+
+### R-27 — What the MVP audience implies
+
+`2026-12-23` · proposed, following D-34
+
+- **Cold start matters most:** small teams produce walks slowly, so measure
+  early how few walks Trails needs before it says anything useful.
+- **Benchmark corpus:** open source repos in that size range, which can be
+  forked freely for control and test runs.
+- **Anticipate scale cheaply:** keep walk files append-only and compactable
+  (R-7, `trails pack` in R-13), so a busy repo doesn't hit a wall.
 
 ## Superseded
 

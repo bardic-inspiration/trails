@@ -3,7 +3,8 @@
 The core terms, each defined once. Other files link here instead of
 redefining them. A term's status says whether its meaning is settled.
 
-The metaphor runs from emergent to deliberate: footprints happen as a side
+The metaphor is shorthand; where a term stands for math on data, its
+definition says so (D-30). It runs from emergent to deliberate: footprints happen as a side
 effect of work, trails form from repetition, cairns are placed on purpose, and
 maps are curated.
 
@@ -27,6 +28,8 @@ maps are curated.
 | **Trailhead** | Where walks with a similar ask usually started. Computed by the compiler at query time from walks' first footsteps; not a cairn. | Recommended ([R-17](decisions.md#r-17--report-signals-trailheads-worn-paths-overgrowth), [R-19](decisions.md#r-19--trailheads-are-computed-not-cairns)). |
 | **Worn path** | Files usually read together, so one read suggests the next. | Recommended ([R-17](decisions.md#r-17--report-signals-trailheads-worn-paths-overgrowth)). |
 | **Overgrowth** | An area no walk has crossed lately; a hint it may be stale or abandoned. | Recommended ([R-17](decisions.md#r-17--report-signals-trailheads-worn-paths-overgrowth)). |
+| **Change age** | How long since a file or range was added or last changed, from git. Kept separate from walk count (D-30). | Recommended ([R-22](decisions.md#r-22--two-numbers-per-file-walk-count-and-change-age)). |
+| **Worn, overgrown, fresh ground, off-trail** | Working labels for regions of the walk count and change age space, for design iteration only; the spec states the numbers (D-30). | Labels informal ([D-30](decisions.md#d-30--two-signals-kept-apart-the-metaphor-is-shorthand-for-math)); regions recommended ([R-22](decisions.md#r-22--two-numbers-per-file-walk-count-and-change-age)). |
 | **Desire line** | Landscape-architecture term for a path worn by use rather than designed. The real-world model for a trail. | Framing term. |
 
 ## Intent, in three layers

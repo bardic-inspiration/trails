@@ -31,6 +31,9 @@ navigation." It is for agents, not for visualization.
 scoring significantly lower on a variety of benchmarks … 'cheaper without
 performance loss'."
 
+**MVP audience,** in Reif's words: "open source projects from the solo dev up
+to a small-medium sized team. We can and should anticipate scale" (D-34).
+
 **Bar for v1,** in Reif's words: "minimally intrusive in someone's development
 pipeline, fast, cheap, and easy to use. Like git, or a well worn trail; after a
 while, you forget it ever wasn't there."
