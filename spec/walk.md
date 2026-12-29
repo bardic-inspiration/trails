@@ -1,43 +1,60 @@
-# Immutable walk format
+# Walk format
 
-Trails v1 · T5. A nonempty prompt seals one UTF-8, LF-terminated JSONL
-file at `.trails/walks/YYYY-MM/<id>.jsonl`. The directory uses the UTC start
-month. No BOM, blank lines, duplicate keys or unrecognized fields. Canonical
-writers use compact JSON and the field order below. Parsers accept key order
-variations. A short example follows.
+Trails v1 · T5. A walk is everything done for one human prompt (D-21). It is
+stored as one or more **parts**. Each part is a file written once and never
+edited, at `.trails/walks/YYYY-MM/<id>-<part>.jsonl`, using the UTC month the
+walk started.
 
 ```jsonl
-{"v":1,"id":"d16a859ac007b36b1bdc33b9d108c79e","host":"codex","source":"live","start":"2026-12-29T12:00:00.000Z","end":"2026-12-29T12:00:05.000Z","base":null,"status":"complete","prompt":null,"prompt_key":null,"cairns":[]}
-{"n":1,"batch":1,"actor":0,"op":"read","path":"src/session.rs","lines":[4,18],"added":null,"removed":null,"evidence":"inferred"}
-{"n":2,"batch":2,"actor":1,"op":"edit","path":"src/token.rs","lines":null,"added":3,"removed":1,"evidence":"confirmed"}
+{"v":1,"id":"d16a859ac007b36b1bdc33b9d108c79e","part":1,"host":"codex","source":"live","start":"2026-12-29T12:00:00.000Z","end":"2026-12-29T12:00:09.000Z","base":null,"closed_by":"stop","gaps":0,"prompt":null,"prompt_key":null,"cairns":[]}
+{"op":"read","path":"src/session.rs","from_ms":1200,"to_ms":1260,"lines":[4,18],"via":"shell"}
+{"op":"edit","path":"src/token.rs","from_ms":5100,"to_ms":5190,"lines":null,"via":"tool"}
 ```
 
-- Header appears exactly once. `v` is integer 1. `id` is 32 lowercase hex
-  digits. `host` is `claude|codex`. `source` is `live|import`. Start and end
-  are UTC with millisecond precision and end ≥ start. `base` is the full
-  lowercase 40/64 hex HEAD at prompt start or null if unknown/unborn.
-  `status` is `complete|interrupted|failed|partial`. The last three fields
-  accept only the shown empty values. Future nonempty forms require explicit
-  reader support. No v1 prompt hashes, cairn effects or secret switches.
-- `n` starts at 1 and increments by one. `batch` starts at 1 and is equal to
-  the preceding value or one greater. A batch groups concurrent or unordered
-  evidence. `actor` is a walk-local unsigned ordinal, 0 for root and 1–255
-  for children in first observation order. `op` is `read|edit|create|delete`.
-  `path` follows the repository policy. `lines` is null or a closed, 1-based
-  pair [first,last], first ≤ last, in the preimage for reads/deletes and
-  postimage for writes. Noncontiguous or unknown ranges are null.
-- Counts are both null or both nonnegative integers. Reads always have null
-  counts. Creates remove zero, deletes add zero when known. Each numeric
-  field fits unsigned 32 bits. Unknown is never zero. `evidence` is
-  `confirmed|inferred`. Only reads may be inferred. Repeated genuine reads
-  survive. Retries of the same event do not.
-- Limit one walk to 4,096 steps, 8 KiB per line and 1 MiB total. On capture
-  overflow stop accepting steps and seal the valid prefix as partial.
-  Exclude empty prompts from disk and metrics except diagnostic counters.
-  Reject a malformed, oversize, mismatched path/header or unsupported-version
-  file as a unit. Conflicting copies of an ID exclude all its variants.
-  Count exact duplicates once. Report counts by reason. Never repair inputs.
+## Header
 
-**Author choice. Why:** Flat, closed records make disclosure review and merge
-behavior predictable. Grouping concurrent steps prevents false causal links.
-A stable ID makes retries and mixed imports less likely to double-count.
+| Field | Value |
+|---|---|
+| `v` | 1 |
+| `id` | 32 lowercase hex digits, the same in every part of a walk |
+| `part` | 1, 2, 3… |
+| `host` | `claude` or `codex` |
+| `source` | `live` or `import` |
+| `start`, `end` | UTC, milliseconds. When the walk started, and when this part was sealed. |
+| `base` | Full commit ID at the start of the walk, or null. Informational. Counting never depends on it. |
+| `closed_by` | `stop`, `interrupt`, `failure`, `session_end`, `prompt`, `recovered` or `unknown` |
+| `gaps` | How many events are known to be missing |
+| `prompt`, `prompt_key`, `cairns` | Reserved. v1 accepts only the empty values shown (D-28, D-37, D-38). |
+
+## Steps
+
+| Field | Value |
+|---|---|
+| `op` | `read`, `edit`, `create` or `delete` |
+| `path` | Per the [path policy](paths.md) |
+| `from_ms`, `to_ms` | When the action began and finished, counted from `start` |
+| `lines` | For a read with a known span, `[first,last]`, starting at 1. Otherwise null. |
+| `via` | `tool` for a structured tool result, `shell` for a parsed command, `diff` for an observed file change |
+
+Step A came **before** step B only when A's `to_ms` ≤ B's `from_ms`. Steps that
+overlap have no order. Sort steps by `from_ms`, `to_ms`, path bytes, then `op`.
+
+## Rules
+
+- UTF-8, one JSON object per line, LF endings, no blank lines, no duplicate or
+  unknown keys. Writers use compact JSON in the order shown. Readers accept
+  any key order.
+- At most 4,096 steps, 1 MiB per part and 8 KiB per line. Past a limit, start
+  a new part.
+- No file for a part without steps.
+- A malformed, oversized, misplaced or unsupported file is skipped whole and
+  counted. Two different files claiming the same `id` and `part` are both
+  skipped. Never repair input.
+
+Added and removed line counts are not stored. Git has them exactly (D-7, R-9).
+Read spans are stored though v1 gives no line-level hints, because a span that
+is not recorded cannot be recovered later.
+
+**Author choice. Why:** Parts let work be saved every time the agent pauses,
+without ever editing a committed file. Times on each step give an exact
+before-and-after even when several agents work at once.

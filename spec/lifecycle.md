@@ -1,61 +1,90 @@
-# Prompt lifecycle and persistence
+# Walk lifecycle
 
-Trails v1 · T7. Both adapters reduce to open, attach, begin, finish,
-detach and close events. A child contributes to its originating prompt, even
-if it has its own turn ID. Use the same reducer during import.
+Trails v1 · T7. Both adapters turn host events into the same small set, and
+one reducer turns those into walks. Import uses the same reducer.
 
-## Identity and order
+## Which walk an action belongs to
 
-A root key is (host, root session ID, root prompt or turn ID). Compute the
-walk ID from the first 16 bytes of SHA-256 over the compact JSON array
-`["trails-v1",host,session,promptId]` in UTF-8. These are opaque host-issued
-IDs, **never prompt text**. Use lower hex. A proven user submit without a
-stable ID may use a random local 128-bit ID, only with unambiguous sequential
-boundaries. Mark it partial, exclude it from learning and never match by text.
-An imported record without stable identity is skipped and counted.
+- **A human prompt opens a walk.** Its ID is the first 16 bytes, in hex, of
+  SHA-256 over the compact JSON array `["trails-v1",host,session,prompt]`,
+  using the host's opaque IDs and never prompt text.
+- **Everything that follows from it stays in that walk:** subagents, including
+  background ones, a turn the host starts when background work finishes, a
+  stop hook that sends the agent back to work, a scheduled wake-up, a PR event.
+  Trails calls these machine turns. One joins the session's latest walk. If a
+  background task from an earlier prompt caused it, that is a known
+  approximation, because hosts do not say which prompt it came from.
+- **A machine turn in a session with no walk opens one.** Someone asked for
+  that session, as with a scheduled task or a session another agent started.
+- **A subagent belongs to the walk that started it,** even when it is still
+  working after the next human prompt. Bind it when it starts. A subagent's own
+  subagent belongs to the same walk. If the host gives no provable parent, drop
+  its events and count a gap.
+- **No stable prompt ID, no walk.** Count it. Never match by text.
 
-Use a private SQLite journal `pending.db` under the per-worktree state root.
-Key events by walk ID, hashed actor and tool IDs and phase. Store only the
-sanitized event, correlation digests, UTC times, sequence, lease and delivery
-counters. Unique keys handle retries. Serialize short transactions per
-worktree with a 2 ms busy limit in a hook. On contention drop the event and
-record a gap if possible. Never hold a lock while the host tool runs.
-Concurrent tool intervals form a single batch by transitive overlap.
-Sort within each by begin sequence, then tool digest, operation order and
-UTF-8 path bytes. For logs without intervals group uncertain overlaps.
-Only strictly earlier batches establish direction.
+## Recording
 
-| State and input | Result |
-|---|---|
-| Idle + verified root submit | Open, remember HEAD or null and start time. A duplicate open is inert. |
-| Open + child start | Bind child only with a proven parent mapping. Descendants inherit it. Ignore orphan events, count gaps. |
-| Open + pre/post | Match by identity, including original host call ID. Validate path and result. A known failure cancels the receipt. No duplicate footsteps. |
-| Open + child stop | Release only that child. Never seal the root. |
-| Open + root stop | Seal complete if every receipt and child has settled. Otherwise seal partial. Late events count as lost, never enter a later prompt. |
-| Interrupt / failure / session end without stop | Seal interrupted / failed / partial respectively. A later root submit in the same session seals an unclosed predecessor partial. |
-| Resume / compaction / duplicate close | Resume by exact key only. No new prompt, replay or second file. |
-| Process loss | Preserve pending rows. Explicit recovery previews abandoned keys idle for 24 hours. With `--apply` recheck the lease and seal partial. |
+Each hook call appends one line to a per-session log under
+`<git-dir>/trails/sessions/` with a single `O_APPEND` write. There is no lock
+and no database, so parallel tool calls do not compete. A line holds the
+sanitized event, digests of the host's call and agent IDs, and the time. A
+repeated host event is recognized by its IDs when the log is reduced.
 
-A worktree HEAD change during a prompt retains its original base for an
-ordinary descendant commit. A switch to another ref or divergent history
-marks the walk partial and requires fresh compilation. Never share active
-state across worktrees, sessions or hosts.
+An action's interval is its begin and finish events, or the finish time less
+the host's reported duration when only a finish is available. A structured tool
+call that failed records nothing. [Shell commands](shell.md) have their own rule.
+Also log HEAD at each human prompt and each tree picture.
 
-## Publishing a walk locally
+## Sealing
 
-Freeze the ordered rows in one transaction. Write a private temporary file
-in the destination directory, flush it and install atomically without
-replacement. Sync the directory, then mark the journal entry sealed and
-remove pending rows. After a crash repeat the same operation. Identical
-content is success. A conflicting existing ID stays untouched, quarantined
-in local diagnostics. Keep only IDs and terminal state for deduplication.
-Interrupted, failed and partial walks preserve history but never train v1.
+**Every pause and every commit seals.** On a root stop, subagent stop, interrupt,
+failure, session end or new human prompt, and just before a shell command that
+contains `git add` or `git commit`, write every settled action of the session's
+walks as the next part of each walk. An action still running goes into a later
+part. An action that never finishes counts as a gap when the session ends.
 
-The user or an explicitly authorized agent reviews and stages selected
-walks in the next ordinary commit. A read-only walk can wait. Uncommitted
-walks can disappear with an abandoned checkout. Never auto-amend, auto-push,
-rewrite history, hide diffs, expire walks or attempt to follow the developer
-into another worktree.
+1. Take the session's seal lock.
+2. Apply the Git-dependent [path rules](paths.md#which-paths-count).
+3. Save the finished bytes, part number and log position in private state.
+4. Write them to a temporary file beside the destination, flush it, and move it
+   into place without replacing anything.
+5. Record the part as sealed.
 
-**Author choice. Why:** Stable keys handle retries, while early sealing with
-partial status prevents delayed children from contaminating a new prompt.
+After a crash, continue from step 3's saved bytes. If the destination already
+exists, mark the part sealed. If its bytes differ, leave it and count a conflict.
+Remove leftover temporary files at the next seal.
+
+A log idle for 24 hours is sealed as `recovered` at the next human prompt in
+that worktree. Delete a session's log 30 days after its last event.
+
+Sealing never fails a session. A branch switch, commit, merge or rebase during
+a walk changes nothing about it.
+
+## Every walk counts
+
+Interrupted walks and walks with gaps are used like any other. Steering an agent
+by interrupting it is ordinary work, and what it had already done is still
+true. A missing event mostly hides a link rather than inventing one.
+[Replay](replay.md) checks this by rerunning without them.
+
+## Getting walks into history
+
+Because a part is sealed just before `git add` or `git commit`, the work so far
+can go into the same commit. This is what lets a one-prompt cloud session keep
+its walk. Later steps, and commits made some other way, go into the next commit.
+Either way a person, or an agent told to, has to add the files (D-6, D-20,
+D-42). Trails never stages, commits or pushes. Untracked files survive a branch
+switch, so a part can land with later work. [Counting](history.md#when-a-walk-counts) allows for that.
+
+Developers can delete a part before or after committing it. Deleted parts stop
+counting at the next compile.
+
+In a cloud session the checkout is temporary, and a part that is not pushed is
+lost. Some hosts also tell the agent to commit untracked files before it
+finishes. **Enabling Trails in such an environment therefore means walks may be
+pushed before a person looks at them.** Review then happens in the pull
+request. Setup says this before enabling.
+
+**Author choice. Why:** Sealing at each pause loses the least and needs no
+guess about whether an agent is finished. Append-only logs were tested with
+16 concurrent writers and lost none of 4,800 lines.

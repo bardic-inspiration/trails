@@ -1,45 +1,61 @@
 # Repository and privacy boundary
 
-Trails v1 · T4. Every producer and consumer uses the same path policy.
-Treat a checkout, event, log, commit message, path and walk as untrusted.
+Trails v1 · T4. Every producer and consumer uses this policy. Checkouts,
+events, logs, commit messages, paths and walks are all untrusted input.
 
-1. Discover the top level and per-worktree absolute Git directory using Git.
-   Reject bare repositories, unresolved roots, remote tool targets and
-   untrusted ownership. Resolve tool operands relative to the reported tool
-   cwd. Inside-root absolute operands may become relative. Never persist an
-   absolute path. Untrusted walk paths must already be canonical.
-2. Require nonempty case-preserving UTF-8 slash-separated components, total
-   at most 1,024 bytes. Reject traversal, empty components, backslashes, drive
-   prefixes, control and bidi formatting characters, symlinks in any component,
-   submodules, nested repositories, devices and paths outside the root. Use
-   anchored no-follow I/O and recheck identity across writes. A delete uses a
-   validated preimage. Historical objects use regular blob modes only.
-3. Exclude Git metadata, `.trails`, host configuration directories
-   (`.claude`, `.codex`, `.agents`), ignored paths, `.env` and `.env.*`,
-   `*.pem`, `*.key`, `id_rsa` and `id_ed25519` anywhere, ASCII case-insensitively.
-   Only indexed regular files qualify for reads. A new nonignored regular
-   file may be recorded by an observed create. Flag it in local review.
-   Import requires the file in the declared tree or a verified prior blob.
-4. Keep state in `<git-dir>/trails/` per worktree, directories 0700, files
-   0600. Refuse links and non-owned state. Only sealed walks can be written
-   under `.trails/walks/`. Do not follow checkout-provided executables,
-   filters, diff drivers or pagers. Use read-only Git plumbing without lazy
-   fetch, external diff, text conversion or replacement objects. Bound paths
-   passed to Git with literal path handling.
-5. Never store prompts, keywords from prompts, identity metadata, raw
-   host IDs, transcripts, commands, outputs, patches or file contents. This
-   includes caches, diagnostics, crash reports and temporary files. Inspect
-   input in memory only. Derive numeric edits or digests and discard bytes.
-   Diagnostics use fixed codes and counts. A path itself can disclose private
-   information. Preview this risk before opt-in and before sharing imports.
+## Which paths count
 
-Hints show **only** validated current tracked regular paths, present on disk
-and in the selected tree. Restrict displayed components to ASCII letters,
-digits, `_`, `.` and `-`, with `/` separators and a 200-byte total. Quote as
-JSON strings even in plain context. No messages, arbitrary fields or rendered
-markup. A malicious contributor can still bias counts. Surface the snapshot
-and source counts to reviewers. Never confer trust through popularity.
+1. **Inside the repo.** Resolve a tool's path against its reported working
+   directory, then make it relative to the worktree root. Reject anything
+   outside the root, bare repositories, submodules, nested repositories and
+   remote tool targets. Never store an absolute path.
+2. **Well formed.** Nonempty UTF-8 components separated by `/`, case kept, at
+   most 1,024 bytes. Reject traversal, backslashes, drive prefixes, control
+   and bidirectional formatting characters.
+3. **A regular file.** Reject symlinks in any component, and devices. Open
+   without following links.
+4. **Not private.** Exclude, ignoring ASCII case, `.git`, `.trails`, `.claude`,
+   `.codex`, `.agents`, `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa` and
+   `id_ed25519` at any depth. Exclude ignored files.
+5. **Known to Git.** The file is tracked now, or was tracked at any HEAD in the
+   session's log, or was created by a walk logged in this worktree. A create
+   needs only a nonignored file. So a file made in one prompt and edited in the
+   next counts, and so does one left behind on another branch.
 
-**Author choice. Why:** A narrow display alphabet and tracked-read rule lose
-coverage on some projects. They keep agent-facing data bounded and avoid
-exposing unrelated local files. Failure to prove eligibility means omission.
+Rules 1–4 are checked in the hook without starting Git, except for ignored
+files. That check and rule 5 run when a walk is [sealed](lifecycle.md#sealing),
+where a few Git calls cover every path. Until then a candidate path waits only
+in private state, and a rejected one is erased from the log at sealing. Failure to prove eligibility means the path is left out.
+
+## Where data lives
+
+- Private state is `<git-dir>/trails/`, per worktree, directories 0700 and
+  files 0600. Refuse links and files owned by someone else.
+- Sealed walks go to `.trails/walks/` in the working tree (D-20). Nothing else
+  Trails writes there except the two small files `init` adds.
+- Run Git read-only, with no lazy fetch, external diff, text conversion,
+  replacement objects or repository-supplied programs. Pass paths literally.
+
+## What is never stored
+
+Prompts or words from them, transcripts, commands, tool output, file contents,
+patches, user identity and raw host IDs. This covers caches, diagnostics, crash
+reports and temporary files. Read input in memory, keep the derived fact, drop
+the rest.
+
+A walk still discloses which files were opened, when, and for how long. Setup
+says so before enabling, and again before an import is shared.
+
+## What agents see
+
+Hints name only files that are tracked in the index's snapshot and present on
+disk. Displayed paths are limited to ASCII letters, digits and
+`_ . - / + @ $ ~ = [ ] ( )`, at most 200 bytes. Those cover common framework
+routes such as `[id]` and `(group)`. No spaces, so a path cannot form a
+sentence. No commit messages, no text from walks, no markup.
+
+A contributor who commits false walks can still bias counts. Walk files are
+ordinary reviewed files, and a count is never described as trust.
+
+**Author choice. Why:** Checking Git once per walk instead of once per read is
+what keeps a read hook inside its time budget.

@@ -1,80 +1,82 @@
 # Gate 2 · Paired trials
 
-Trails v1 · T23. Measure whether agents solve real tasks more cheaply
-(D-13, D-33–36). A local scorer accepts sanitized measurements. It never
-starts paid runs. T28 requires explicit permission and a spending ceiling.
+Trails v1 · T26. Do agents finish real tasks for less, without doing worse
+(D-13)? Runs cost money and start only after the owner approves a ceiling.
 
-## Protocol
+## Setup
 
-Use ttrpg-library first and a second distinct open-source profile such as
-core. Include fixes, novel features and refactors. Freeze task, hidden tests,
-required file sets, model, harness and version, repo snapshot, history,
-budgets, pricing, repeat count and stopping rule **before** trials. Blind
-judges to condition. Counterbalance order within each task, host and repeat.
-Use fresh sessions and isolated disposable copies with identical visible
-files. Build private indices from pre-task evidence only. Use the replay
-harness to mount read-only frozen evidence for the trial HEAD in each
-copy's private Git directory. Trial writes go to a separate private journal
-and never the visible tree. This isolation is a harness responsibility,
-never a production setting. Give each arm the
-same recorder, disallow access to raw training data and do not incorporate
-trial walks. Save metrics outside the trial tree. No reuse of prompt caches
-or results between arms.
+Use ttrpg-library, and core as a second, different repo (D-33, D-39). Each needs
+recorded walks first: at least 20 files with a link that would be shown, or its
+walk arms would only measure silence. Tasks
+include fixes, new features and refactors (D-29). Each has a starting commit,
+hidden tests, and a list of files its change needs. Fix the tasks, model, client
+version, options, repeats and stopping rule before running.
 
-| Arm | Settings |
-|---|---|
-| Control | `TRAILS=off`, recording only |
-| Git | `TRAILS=git`, Git associations and query |
-| Walks | `TRAILS=on`, blazes and query |
-| Walks with overview | Same plus `TRAILS_OVERVIEW=1` |
-| Git with overview | Git plus the same switch to isolate lexical benefit |
+| Arm | Checkout | Mode |
+|---|---|---|
+| Control | No `.trails` folder | `off` |
+| Git | No `.trails` folder | `git` |
+| Walks | Walks from before the task, committed as a team would have them | `on` |
+| Walks and overview | The same | `on`, `TRAILS_OVERVIEW=1` |
 
-Use tuning tasks for threshold sweeps, select the variant there and confirm
-against untouched tasks. Prices include cached, input and output tokens and
-all children. Count file read tokens including repeated reads and hint tokens
-separately, along with total cost, turns and tokens before first edit,
-first useful hit, out-of-scope edits, timeouts and blind pass/fail.
-A missed file is a pre-existing required file (frozen reference edits or
-test prerequisites) never read or first read after the first edit.
-Count at most once per task. Absent edits use session end. Validate reads
-against independent host traces, including failed tasks. Report capture
-coverage and unknowns. A missing cost or unverifiable trace prevents a pass.
+Walk arms use an ordinary checkout and an ordinary compile, so the trial
+includes whatever clutter walk files cause. Walks come only from before the
+task's starting commit. Every arm records, and trial walks are thrown away. Use
+a fresh session and copy each time, mix the order of arms, and hide the arm from
+anyone judging. No arm can reach another's data or later history.
 
-## Scorer and decision
+## Two rounds
 
-`cargo run --locked --example score -- RESULTS.jsonl` reads one record per
-arm and repeat. Required keys are `v:1`, opaque `task`, `profile`, `kind`,
-`host`, `arm` (off/git/on/on-overview/git-overview), `repeat`,
-`read_tokens`, `hint_tokens`, `cost_micros` (USD), `before_tokens`,
-`before_turns`, nullable `first_hit_turn`, `missed`, `required`, `drift_files`,
-`timeout` and `solved`. Counts are unsigned, flags Boolean. Timeouts fail.
-Validate complete unique tuples and consistent denominators. Group repeats
-within a task, then average paired differences equally over tasks. Report
-arm means, deltas, sample sizes, bounds and pass/fail/inconclusive in JSON
-per host and profile, plus task-kind slices. Never pool away a failing host.
+1. **Tuning.** About 10 tasks, four arms, both hosts, once each: about 80 runs.
+   Learn how much results vary, then settle options. Keep the overview only if
+   it beats plain walks on both average cost and read tokens, with no more
+   failures or missed files. Ten tasks is thin evidence for that choice. The
+   next round tests whichever variant was chosen.
+2. **Confirmation.** New tasks and three arms: control, Git, and the chosen
+   variant. Round 1 sets the size. Expect 60–120 matched sets, so 180–360 runs.
+   Use at least 30 tasks.
 
-Use the [shared cluster procedure](replay.md#paired-cluster-procedure)
-for uncertainty.
+## Pass
 
-For each host and required profile against control and matched Git arm,
-require negative upper bounds on read-token and total cost differences,
-solve-rate lower bound ≥ −0.10 absolute and mean missed-file count no higher.
-Require the release latency check below. Keep overview only if it additionally
-beats walks alone for cost and reads with the same quality protections.
-Otherwise disable/remove it and qualify the plain variant independently.
-T29 reports results. T30 pauses on a failed or inconclusive required comparison.
-Any changed variant needs fresh confirmation. No retroactive margin changes.
+Compare matched runs, pooled over hosts and repos, resampling whole tasks with
+the [cluster procedure](replay.md#paired-cluster-procedure).
 
-## Overhead
+| Measure | Compared with | Bar, at 95% confidence |
+|---|---|---|
+| Total cost | Control, and Git | Lower |
+| Read tokens | Control, and Git | Lower |
+| Solve rate | Control | No more than 10 points lower (D-35) |
+| Share of needed files missed | Control | No more than 10 points higher |
 
-On both target clients measure wall-clock hook overhead over at least 1,000
-eligible reads per host on a fixed documented machine with a warm 10,000-walk
-index. Include process launch, pre/post and lookup. Compare matched enabled
-and no-hook operations, reporting nearest-rank p50, p95, p99, drops and
-separate cold startup. Require p95 **under 10 ms** per read on each host.
-Do not turn dropped captures into fast successes. Report binary size, bytes
-per walk, projected annual growth, hint share and rebuild time separately.
+Then look at each host and each repo alone (D-33). Trails is claimed to work for
+one only if its own averages are cheaper than control and no more than 10 points
+worse on solve rate. One that fails goes to the owner and is not hidden in the
+total.
 
-**Author choice. Why:** Clustered repeats and a separate holdout reduce false
-confidence. The owner sets the ten-point tolerance. The bounds, sample floor,
-profile guard and operational missed-file definition are proposed defaults.
+Failed or inconclusive stops the build. Limits do not change after results are
+seen. A changed variant needs new tasks.
+
+**Cost** covers cached, input and output tokens, subagents and hints. **Read
+tokens** include repeated reads. A **missed** file is a needed file that existed
+at the start and was never read, or first read after the first edit. Check reads
+against the host's own log, failed runs included. **Before** figures cover the run up to its first edit. **First hit** is the turn
+that first reads a needed file. **Outside files** are changed files that neither
+the task's list nor its reference change contains, which is the drift measure. A
+timeout is a failure. A run
+without a full cost or log is run again in every arm, and counted.
+
+## Scorer
+
+`cargo run --locked --example score -- RESULTS.jsonl` reads one record per run
+and starts nothing. Keys are `v:1`, `round`, `task`, `repo`, `kind`, `host`,
+`arm` (`control`, `git`, `walks`, `walks-overview`), `repeat`, `read_tokens`,
+`hint_tokens`, `cost_micros` (USD), `before_tokens`, `before_turns`,
+`first_hit_turn` (or null), `missed`, `required`, `outside_files`, `timeout` and
+`solved`. It checks that sets are complete and prints averages, differences,
+bounds and pass, fail or inconclusive, overall and per host, repo and kind.
+
+**Author choice. Why:** Requiring every host and repo to pass alone would take
+1,200–2,400 runs. With no real change, a rule of "missed files no higher" on
+averages would fail about half the time on each comparison. Pooling the
+decision, and reporting every slice, keeps the test affordable and the
+weaknesses visible.

@@ -1,64 +1,69 @@
-# Gate 1 · Held-out replay
+# Gate 1 · Replay
 
-Trails v1 · T16. Test whether recorded reads predict later edits better
-than Git alone before building live delivery (D-11, D-39). No model runs.
+Trails v1 · T18. Do recorded reads predict later edits better than Git history
+alone? If not, recording reads adds nothing and hints are not worth building
+(D-11). No model runs.
 
 ## Inputs
 
-A private development harness `cargo run --locked --example replay -- MANIFEST`
-accepts UTF-8 JSON with `v:1`, `repo` (local path), `split` (full OID),
-`groups` (array of `{group,host,base,walks}`) and `rules` (compiler option
-values). A group is an opaque task/session cluster, host a supported host,
-base a verified OID and walks a list of local sanitized walk files. No
-transcripts, user identifiers or task text. Validate the same codec and
-path rules. Reject duplicate IDs across partitions, inconsistent groups,
-missing Git objects and overlap with held-out branches.
+The corpus is ttrpg-library: walks from the recording check, plus imports the
+owner permits. Imported Claude Code walks have no shell edits, so report them
+apart.
 
-Start with `ttrpg-library`. The owner supplies authorized exports or newly
-captured walks and an auditable mapping from sessions to pre-task revisions.
-If unavailable, report the missing evidence and collect prospectively.
-Never invent walks from commits. Include both producers in coverage reports.
-Synthetic examples test the harness only.
+`cargo run --locked --example replay -- MANIFEST` reads JSON with `v:1`, `repo`,
+`split` (a full commit ID), `rules` (compile options) and `groups`, a list of
+`{group, host, walks}`. A group is one task or session, and `walks` lists walk
+files. No transcripts, identities or task text. The harness gives training walks
+to the compiler directly, each treated as having landed at its last `end`.
 
 ## Procedure
 
-1. Pre-register split, corpus, exclusions and parameter grid. Use an early
-   consecutive training period and later entire held-out tasks. Remove
-   groups crossing the boundary. Train only on walks demonstrably available
-   before the split, with end before split time and base in the split's
-   parent ancestry. Private imports must have independent dated evidence of
-   availability. Freeze Git at the same parent, including candidate paths.
-   Never read later names, ages, labels or messages into the predictors.
-2. For each held-out complete walk with a later edit, take the first **two
-   distinct** eligible reads strictly before the first edit (one suffices).
-   Freeze those seeds. Rank at most three distinct non-seed targets per arm
-   by round-robin seed order using identical budgets and eligibility. The
-   outcome is the set of subsequent non-seed edits to files that existed
-   at cutoff. Exclude unanswerable cases with counts, including all-new
-   targets. Eligible cases with no predictions score zero.
-3. Primary metric is mean per-walk recall@3, hits divided by outcome size,
-   with a paired difference against Git. Report coverage, precision@3
-   (hits/3), distinct groups, cold-start curve by training size, skipped
-   operations, and results excluding inferred reads and by host. Emit
-   aggregate JSON with `v,split,eligible,groups,excluded,arms,delta,lower95`
-   and rules. No paths or session IDs in the public summary.
-4. Use the paired cluster procedure below for uncertainty.
-   Pass only if the primary lower bound is positive, both hosts have
-   eligible cases and neither host's point estimate regresses. Sparse data
-   is inconclusive. T19 reports evidence, T20 accepts a pass or keeps the
-   gate open for diagnosis and a fresh held-out set. No automation waives it.
+1. **Fix the plan first:** split, exclusions, options to try, and the groups
+   held out. Whole groups go to one side. Drop groups that cross the split.
+2. **Train on the past.** Use walks that ended before the split, with Git frozen
+   at the split's first parent. A walk imported later still counts by its own
+   times, since it would have been there had Trails been running. Tune options
+   here only.
+3. **Test on the future.** For each held-out walk that edits something, take its
+   first two distinct reads before its first edit as seeds, or one if that is
+   all. Each arm names up to three other files, taking the seeds' targets in turn as
+   [query](query.md) does. The right answers are the files
+   the walk edited afterwards that existed at the split and are not seeds.
+   Naming nothing scores zero. Walks with no read before their first edit, or no possible right answer, are
+   left out and counted.
+4. **Score** the share of right answers named (recall at 3) per walk, and the
+   difference from Git.
 
-**Author choice. Why:** An early prefix models what an agent actually knows.
-The same frozen candidates and counted abstentions prevent hindsight and
-selective coverage from manufacturing a win.
+## Pass
+
+The lower 95% bound of the difference is above zero, over at least 20 held-out
+groups with both hosts pooled.
+
+Always report each host alone. If one host's own average is below Git's, the
+gate is not passed until the owner has seen why. A host with few groups is
+reported as unproven and does not block. Too little data overall is
+inconclusive: keep recording, then test on groups not yet looked at.
+
+Also report:
+
+- precision, how often each arm says anything, and results by amount of history,
+  which shows how long a new repo waits before Trails helps (R-27)
+- results without shell reads, without interrupted walks or walks with gaps, and
+  without imports
+- **edits whose only earlier read was in a previous prompt of the same group.**
+  D-21 makes a walk one prompt, so plan-then-build sessions lose these links.
+  This is the evidence for keeping or reopening that decision.
+
+The public summary has totals only, no paths or session IDs.
+
+**Author choice. Why:** The question is whether reads carry signal, which does
+not depend on the host. Asking each host to prove it alone would double the data
+needed. Whether each host *records* well is settled at the recording check.
 
 ## Paired cluster procedure
 
-Resample whole task groups with replacement 10,000 times, maintaining pairs and repeats.
-For replay recompute the per-walk mean over sampled groups. Sort group IDs
-by bytes. For draw j use the first 64 bits, big-endian, of SHA-256 over
-ASCII `trails-v1/<replicate>/<j>`, zero-based decimal indices, modulo group
-count. Sort replicate means. Use the 500th and 9,500th values (1-based) as
-one-sided 95% bounds. Fewer than 20 independent groups per decision stratum
-is inconclusive. Precompute needed sample sizes with pilot discordance and
-clustering. The brief's 60–120 pairs is a planning estimate, never proof.
+Resample whole groups with replacement 10,000 times, keeping pairs together, and
+recompute the mean each time. Sort group IDs by bytes. Draw j of replicate r
+picks the group numbered by the first 64 bits, big-endian, of SHA-256 over ASCII
+`trails-v1/<r>/<j>`, counting from zero, modulo the number of groups. Sort the
+means. The 500th and 9,500th are the one-sided 95% bounds.

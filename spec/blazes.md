@@ -1,31 +1,49 @@
-# Read-triggered blazes
+# Blazes
 
-Trails v1 · T24. A completed, eligible file read may add one line of
-evidence to that tool's result. Both adapters use the same renderer.
+Trails v1 · T25. When an agent reads a file, the tool's result may carry one
+line about where earlier work went from there (D-16).
 
-Take the first eligible seed with evidence in a successful read batch,
-then its first two eligible ranked targets. Emit the line format in the
-worked example in the product overview, joining target clauses with
-` · `. Each clause has its own S/N and change age, or `age unknown`.
-For Git use `N commits` and `changed together in S/N`. Escape paths per
-the path policy. Drop trailing targets to fit 320 UTF-8 bytes of context.
-Suppress the entire line if no target fits. Never send a partial fact.
-
-Reserve once per (walk,seed) and at most ten emitted lines per root walk
-across children in the journal transaction. Duplicate calls are silent.
-Do not emit on failures, writes, searches, unknown targets, silent modes,
-cold or stale caches, untrusted configurations or unavailable context.
-No index builds or history scans on this path. Drop the hint on timeout.
-The only allowed nonempty hook output is a synchronous success JSON object
-with the exact event echoed, for example
-
-```json
-{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"\"a.rs\" · 5 walks read · \"b.rs\" edited later in 3/5 · changed 2 days ago"}}
+```text
+Trails: 6 of the last 10 prompts that read src/session.rs went on to edit src/token.rs (changed 2 days ago).
 ```
 
-No extra stdout, error text or approval fields. If the host cannot inject
-context, record where possible and let users request the same data via
-`trails query`. Never edit host instructions as a fallback.
+With a second target: `…; 5 of 10 edited src/auth.rs (changed today).` In
+`git` mode: `Trails: 6 of the last 10 commits that changed src/session.rs also
+changed src/token.rs (changed 2 days ago).`
 
-**Author choice. Why:** One short, positive line at the moment of interest
-limits noise. The newest lookup follows the agent when its focus changes.
+- **Seed:** the file just read. If one call read several, the first that has
+  something to show.
+- **Targets:** the first two in [rank order](index.md#rules-v1) that exist on
+  disk and that this walk has not already read or changed.
+- **Age:** whole days from the target's last commit to now, `today` for less
+  than one, left out if unknown. In an index built with `--before`, "now" is
+  the cutoff.
+- **Length:** at most 320 bytes. Drop the second target first. If one does not
+  fit, say nothing.
+- **Limits:** once per seed and ten per walk, subagents included. Claim a slot
+  by creating a file that must not exist yet, so parallel calls cannot repeat a
+  hint.
+
+Say nothing after a failure, a write or a search, without a usable index, or
+when time runs out. The reply is the host's documented success object and
+nothing else:
+
+```json
+{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"Trails: …"}}
+```
+
+The line states what happened and how many times. It never tells the agent what
+to do, or what it can skip (D-24, D-32).
+
+## Time
+
+A read hook costs under 10 ms for 95% of reads, on each host, including process
+start and every hook the read triggers. It starts no Git process, takes no lock
+and builds nothing. A Bash call with a tree comparison has its own limit, 50 ms
+for 95% of calls at 3,000 files. Measure capture at the
+[recording check](recording-check.md), then again with hints and a 10,000-walk
+index when this is reviewed.
+
+**Author choice. Why:** "Prompts" and "commits" are words an agent already
+knows, and "walk" is not. Files the agent has already opened are left out
+because repeating them spends tokens on nothing.

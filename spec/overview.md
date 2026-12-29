@@ -1,33 +1,36 @@
-# Optional prompt overview
+# Prompt overview
 
-Trails v1 · T26. This final delivery layer can surface unvisited documents.
-It remains off by default and is retained only with paired evidence (D-36).
+Trails v1 · T29. Built last, off by default, kept only if the paired trials
+favor it (D-36). It is the one layer that can point to a new file nobody has
+opened (D-29).
 
-On an eligible root `UserPromptSubmit` with the switch enabled, split the
-first 4 KiB of prompt text in memory on non-ASCII-alphanumerics. Lowercase
-and keep the first 16 distinct terms of length 3–32. Never persist or echo
-them. Match whole tokens in eligible path components and the subjects of the
-last 100 first-parent commits in the frozen snapshot. Tokenize subjects by
-the same rules. Map a matching subject to its eligible changed files only.
-Bound subject processing to 256 bytes each. Read subjects at prompt
-time from the frozen local Git objects, never on file reads. No branches, stored prompts,
-embeddings or model calls. Do not cache raw text.
+```text
+Trails: possibly related. src/auth.rs (12 prompts, changed 5 days ago); docs/auth.md (0 prompts, changed yesterday).
+```
 
-Rank candidates with at least one match by distinct matched terms descending,
-then first-three-read walk count descending, then path bytes ascending.
-Require at least five eligible observations overall. In Git mode use changed
-commit counts instead of starts throughout. Emit up to three matched paths.
-Reserve one additional slot for the most recent path aged ≤7 days with ≤1
-observation in a matched directory, tie by path. It may have zero walks.
-Exclude duplicates. No matches means silence. In Git mode label counts as commits. Use only eligible paths,
-raw touch count, unit and age, e.g. `"docs/auth.md" · 0 walks · changed 1 day ago`.
+On a human prompt, with `TRAILS_OVERVIEW=1`:
 
-Use the blaze response envelope with `hookEventName:"UserPromptSubmit"`.
-At most one reply per root, ≤600 UTF-8 bytes of context including separators.
-Reserve space for the recent fact before dropping low-ranked matches.
-Suppress on unavailable input, unsupported injection or a 50 ms deadline.
-Never label candidates as mandatory, obsolete or safe to ignore.
+1. **Words.** From the first 4 KiB of the prompt, in memory, take the first 16
+   distinct lowercase ASCII words of 3–32 letters or digits. Never store or
+   repeat them.
+2. **Matches.** Look them up in the index's `terms`: words from file paths, and
+   from the subjects of the last 100 commits, which point to the files those
+   commits changed. Ignore a word that matches more than a fifth of all files.
+3. **Up to three files,** by number of distinct words matched, then by how many
+   of the last 200 walks had the file among their first three reads, then by
+   path bytes.
+4. **One more:** the most recently changed file in the same folder as any match,
+   if it changed in the last 7 days and at most one walk has touched it.
 
-**Author choice. Why:** A lexical match and an explicit slot for recently
-changed files test the value of the overview without burying new material
-under accumulated usage. The prompt remains transient even on failure.
+Show the count of prompts that touched each file, zeros included, and its age.
+In `git` mode use commits throughout. Say nothing when no word matches or fewer
+than five walks exist. At most 600 bytes, once per walk, within 50 ms. Reserve
+room for the recent file first. The reply is the blaze object with
+`hookEventName` set to `UserPromptSubmit`.
+
+A new file whose folder matches no word in the prompt is not shown. That limit
+comes from matching without a model (D-14).
+
+**Author choice. Why:** Words come from the index, so the prompt hook reads no
+Git history while the developer waits. Skipping very common words keeps `src`
+or `test` from matching everything.

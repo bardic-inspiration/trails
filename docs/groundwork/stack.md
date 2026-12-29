@@ -171,7 +171,7 @@ there is proof that trails help.
 
 ## Thin first slice
 
-The [capture contracts](../../SPEC.md#contracts-by-responsibility) cover both
+The [capture contracts](../../SPEC.md#the-contracts) cover both
 hosts. The first evidence gate is [held-out replay](../../spec/replay.md).
 Live delivery requires a pass before [paired evaluation](../../spec/trials.md).
 

@@ -440,10 +440,46 @@ only help if the files they crossed still exist. core was largely rebuilt in
 December. Its strong test suite makes it a good second repo with a different
 profile (D-33).
 
+### D-40 — v1 is for Claude Code and Codex
+
+`2026-12-29` · Reif
+
+> "I'm developing this first version for both Claude and Codex, also using
+> both."
+
+Both hosts record and receive hints in the first version. Replaces R-6's order.
+
+### D-41 — v1 captures shell work, conservatively
+
+`2026-12-29` · Reif, as recorded in PR 4; no quote kept
+
+Acts on R-28. "Conservatively" means that anything unclear is skipped and
+counted. The [shell contract](../../spec/shell.md) says how: reads are parsed,
+edits are observed by comparing the tree.
+
+### D-42 — Developers choose which walks to commit
+
+`2026-12-29` · Reif, as recorded in PR 4; no quote kept
+
+Narrows D-6. The store is still committed, but each walk is a file a developer
+can leave out. How that works in cloud sessions, where an agent may commit first,
+is an [open question](../../SPEC.md#boundaries-and-open-questions).
+
+### D-43 — Trails uses Trails
+
+`2026-12-29` · Reif
+
+> "Trails itself will use trails once we have a working version."
+
+The [recording check](../../spec/recording-check.md) turns recording on here as
+soon as capture works. Hints follow once they are built and reviewed.
+
 ## Research recommendations
 
-These are dated proposals. The [v1 contract](../../SPEC.md) includes both
-hosts and conservative shell capture. R-6's rollout order does not apply.
+These are dated proposals. The [v1 contract](../../SPEC.md) governs. It replaces
+R-6's order (D-40), stores a walk as parts where R-7 has one file, keeps the
+index per worktree where R-8 shares it, and uses a window of recent walks in
+place of R-2, R-3 and R-10's weights.
 
 ### R-1 — Grain: footstep, walk, commit
 

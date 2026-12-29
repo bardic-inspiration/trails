@@ -1,52 +1,63 @@
-# Git snapshots and baseline
+# Git history
 
-Trails v1 · T9. The compiler reads a frozen history. Pin the commit, tree,
-Git object format, rules and parameters before selecting evidence. Use UTC
-committer seconds from the snapshot as the reference clock. Results never
-depend on today's date, checkout mtime, branch name or traversal races.
+Trails v1 · T9. The compiler reads one frozen commit, the **snapshot**. The same
+snapshot, options and depth of history give the same result on every machine,
+whatever other commits or branches happen to be present locally.
 
-## Two snapshot modes
+## Reading history
 
-- Ordinary `compile` reads the HEAD tree, including committed walk blobs
-  present there. Changes on other branches, pending walks, staged changes,
-  untracked imports and unstaged modifications are invisible. After review,
-  commit new walks and recompile. No HEAD means no evidence.
-- `--before OID` requires a full locally available commit on HEAD's
-  first-parent chain. Use its **first parent** as the snapshot, excluding
-  OID and everything later. A root yields an empty snapshot. Missing
-  history, a shallow boundary or an ambiguous/unreachable cutoff fails
-  closed. A walk is available only when its blob is in that snapshot,
-  it ended strictly before the cutoff's committer time and its known base
-  is an ancestor of the snapshot. Unknown bases are excluded in this mode.
-  Never backdate a late import. Private replay uses a separately partitioned
-  training corpus and never installs a runtime index.
+Follow first parents, comparing each commit with its first parent once. Compare
+regular files by exact path, applying the [path policy](paths.md). For each file
+in the snapshot find:
 
-Traverse first parents newest first, with each merge compared to its first
-parent once. Compare regular blobs by literal path, never consult a worktree
-diff. A root establishes change ages but supplies no co-change pairs.
-Ignore walk and configuration paths per the path policy. A path's age is
-max(0, snapshot time − last changing commit time) divided by 86,400, rounded
-down. Missing history means unknown. A delete ends an identity. A re-add
-starts a new one. Retain past steps on disk but suppress links across this
-boundary. Treat moves as delete/create in v1. Filter historical walk paths
-by existence in the same lifetime at the walk's verified base except creates. With no
-verifiable base, retain for inspection only. For a create, require absence at base and exactly one addition with
-no later deletion before the selected snapshot. Unresolvable squash bases
-are reported as excluded. Never silently retarget to the squash commit.
+- **Last changed:** the committer time of the latest commit that changed it.
+- **Lifetime start:** the commit that added it most recently. A file deleted and
+  added again is a new file. A move is a delete and an add in v1.
+
+In a shallow clone history stops early. Files unchanged in the visible part
+have an unknown change time, and their lifetime is taken to reach back past the
+boundary. Everything still works on less evidence, and `doctor` says so.
+
+## When a walk counts
+
+A walk counts when its file is in the snapshot's tree. The commit that first
+brought a part into first-parent history is where it **landed**. A squash merge
+lands every part it contains.
+
+A step is about one particular file: the one at that path in first-parent history
+when the walk happened, or, if there was none yet, the next one added there. A
+file made on a branch is the second case. The step counts when that is still the
+file in the snapshot. So a deleted file drops out, and old steps never attach to
+an unrelated new file with the same name, even in a late import.
+
+"When the walk happened" is the earlier of its last `end` and its landing time.
+
+`base` plays no role. It often names a commit that a squash merge threw away,
+which other clones do not have.
+
+Order walks by that same time, then by ID. A wrong clock therefore cannot place a walk in the future.
+
+Changes on other branches, uncommitted walks and working-tree edits are not
+seen. With no commit there is no evidence.
+
+## Cutoff for experiments
+
+`--before OID` takes a commit on HEAD's first-parent chain and uses its first
+parent as the snapshot. Nothing in OID or later is visible, and a walk whose
+`end` is not before OID's committer time is left out. Missing history, a shallow
+boundary or an ambiguous commit is an error here, because an experiment with
+quietly missing evidence is worse than none.
 
 ## Git-only arm
 
-For each non-root commit with 2–30 eligible changed regular paths, count
-one observation for each member and one directed pair in each direction
-for every distinct pair. Count changes at the time of that commit, then
-resolve live identities at the snapshot. A deletion contributes to history
-but cannot be suggested. Example: two changes to {a,b}, one to {a,c}
-give b support 2/3 from a. Use the same thresholds, age, caps, sorting
-and presentation as walks, with commits as the unit of decay. Do not read
-walks to choose Git parameters or candidates. Git mode labels every count
-as commits. It makes no claim about reads or order.
+The baseline to beat. Each commit after the first that changes 1–30 eligible
+files counts as one observation: every file in it changed together with every
+other. A commit changing one file adds to that file's total and supports nothing,
+just as a walk that only reads does. Larger commits are left out, as very large
+walks are. The first commit gives change times but no pairs. The rules, window,
+limits and wording are those of the [walk arm](index.md#rules-v1), with commits
+in place of walks. It never reads walks and says nothing about reads or order.
 
-**Author choice. Why:** First-parent deltas avoid merge double counting.
-Literal lifetimes sacrifice some rename recall for predictable replay.
-Use independent source histories in paired trials so a control cannot
-discover walk files by exploring the checkout.
+**Author choice. Why:** Landing is a fact in shared history, so it survives
+squash merges, late commits, imports and fresh clones. Two people compiling the
+same commit get the same counts.

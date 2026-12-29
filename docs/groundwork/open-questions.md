@@ -6,7 +6,7 @@ identify the decisions still needed for release.
 
 ## Owner questions
 
-- **Shell capture** is in scope for both hosts under the [literal grammar](../../spec/shell.md).
+- **Shell capture** is settled by D-41 and the [shell contract](../../spec/shell.md).
 - **Repo growth on big teams.** Is ~1.2 MB a year per active developer
   acceptable, or should old raw walks expire after `trails pack`? (2026-12-22.)
 - **The final name.** "trails" is the working name (D-23).
@@ -54,9 +54,9 @@ Reif: plumbing first, then test (D-11). Still to pin down for the spec:
 
 ## Store and history
 
-- **Who commits walk files, and when.** "With the next ordinary commit, by the
-  agent or the developer" is the recommendation. What about walks that end
-  with no commit, or on a branch that's thrown away?
+- **Who commits walk files, and when.** Settled for v1 in
+  [the lifecycle](../../spec/lifecycle.md#getting-walks-into-history), apart from
+  cloud sessions.
 - **Moves and renames.** When `auth/` becomes `identity/`, do trails follow
   (git rename detection at compile time)?
 - **Deleted code.** D-7 says deletions are trails and history is kept. Does a
