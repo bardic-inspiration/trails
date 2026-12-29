@@ -3,7 +3,7 @@
 Everything still undecided, in one list. Don't build against these. Each
 names where it came from and, where one exists, the recommendation on the
 table. When the spec settles one, move the answer into `SPEC.md` and the
-decision into `DECISIONS.md`.
+rationale into the PR description.
 
 ## Raised directly with Reif, waiting on him
 

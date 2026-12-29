@@ -11,8 +11,7 @@ Dates are Pacific time.
 - **Superseded (S-n):** ideas that were considered and replaced, kept so the
   reasoning isn't lost.
 
-None of these has been acted on in code yet, so none is in the repo's
-[`DECISIONS.md`](../../DECISIONS.md) ([README](README.md#how-this-feeds-the-repos-own-process)).
+See [how to use these notes](README.md#how-this-feeds-the-repos-own-process).
 
 ## Decided
 

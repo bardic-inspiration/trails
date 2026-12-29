@@ -70,8 +70,6 @@ should be rechecked before the spec relies on it.
 
 ## How this feeds the repo's own process
 
-Per [`AGENTS.md`](../../AGENTS.md) "Recording decisions", `DECISIONS.md` logs
-only decisions a PR acts on. Nothing here has been acted on yet, so
-[`decisions.md`](decisions.md) holds them until the spec PR adopts them; that
-PR moves the ones it uses into `DECISIONS.md` and the unresolved ones into
-`SPEC.md` "Open questions".
+See [the contributor guide](../../AGENTS.md). PR descriptions record each
+decision acted on and its rationale. Cite the product IDs in
+[decisions.md](decisions.md) and carry unresolved questions into the spec.

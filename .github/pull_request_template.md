@@ -1,22 +1,19 @@
-<!--
-The title becomes the commit subject on main and this description its body.
-Title: `type(scope): imperative subject`, ≤ 72 characters (AGENTS.md
-"Pull requests and commits"). Delete these comments and any empty section.
--->
+<!-- Title: type(scope): imperative subject, 72 characters at most. Delete these comments before opening. -->
+
+## TL;DR
+
+<!-- Plain bullets for the owner, reading on a phone: why this exists, and what changes. -->
+
+## For the owner
+
+<!-- Each call you made that they might reverse, and anything that needs them. "None." if there is nothing. -->
 
 ## Summary
 
-<!-- What this does and why, in a few sentences. Name the SPEC.md section it
-touches. -->
+<!-- The record for later sessions: what and why, the spec or docs section it comes from, and what was considered and dropped. -->
 
-## Decisions
-
-<!-- Required. The DECISIONS.md entries this PR adds or supersedes, by ID and
-name — every decision this change acts on, including ones settled in chat
-(AGENTS.md "Recording decisions"). Write "None" only if the change involved
-no choices. -->
+Closes #
 
 ## Testing
 
-<!-- Tests added or changed, and anything checked by hand. Delete for
-docs-only PRs. -->
+<!-- What `kit verify` printed, which tests are new, and what you checked by hand. Delete for a docs-only PR. -->

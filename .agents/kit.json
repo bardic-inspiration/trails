@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bardic-inspiration/agent-kit/main/docs/policy.schema.json",
+  "checks": "node scripts/check.mjs",
+  "docsChecks": "node scripts/check.mjs",
+  "requiredChecks": ["gate", "kit / pr"],
+  "title": {
+    "pattern": "^(feat|fix|docs|test|refactor|chore|ci|build)(\\([a-z0-9][a-z0-9._/-]*\\))?!?: \\S",
+    "help": "Use feat, fix, docs, test, refactor, chore, ci or build, an optional scope and an imperative subject."
+  },
+  "kinds": {
+    "dependency": { "merge": "squash" },
+    "revert": { "merge": "squash" },
+    "final": { "merge": "squash" },
+    "release": { "merge": "squash" },
+    "standalone": { "merge": "squash" },
+    "stacked": { "merge": "squash" }
+  }
+}
