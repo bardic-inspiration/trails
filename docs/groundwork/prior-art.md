@@ -36,6 +36,28 @@ Trails and CAC fit together: Trails finds the well-worn paths, and CAC's
 curated routes are where someone decides to set a cairn. Whether Trails is a
 contribution to either project or its own thing is open.
 
+## How a session reads a repo today
+
+From discussion on 2026-12-23, summarizing how current agents work (not
+freshly sourced; recheck before the spec cites it):
+
+1. **At startup** the harness loads instruction files (`CLAUDE.md` or
+   `AGENTS.md`, plus nested ones as the agent moves into folders), and
+   sometimes git status or a directory listing.
+2. **After that, agentic search** driven by the model: listing folders,
+   globbing filenames, grepping for words from the prompt, opening files whose
+   names look relevant, following imports. The choices come from training, not
+   code.
+3. **Some tools add retrieval:** Cursor keeps an embeddings index; Aider ranks
+   files in a tree-sitter "repo map" by how often they're referenced; Claude
+   Code uses no index and relies on search plus explore subagents.
+4. **Nothing carries over.** Apart from instruction files and memory, every
+   session rebuilds its map from scratch.
+
+So relevance today is guessed from names and grep hits, or computed from
+content (embeddings, symbol graphs). Nobody computes it from where earlier
+agents actually went. That is the gap Trails sits in.
+
 ## Closest projects
 
 | Project | What it records | Kind | Where it lives | How Trails differs |
@@ -87,7 +109,8 @@ weekend projects.
   to follow the agent's reads and edits.
 - **Pushback to plan for:** Thoughtworks notes developers objected to Entire
   keeping a permanent, repo-readable record of their sessions. A distilled map
-  with no prompts or transcripts sidesteps most of that (R-5).
+  with no transcripts, and prompts only where a team opts in, sidesteps most
+  of that (R-5, D-27).
 
 No Hacker News or Reddit thread asking for exactly this turned up.
 

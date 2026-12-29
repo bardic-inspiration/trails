@@ -24,7 +24,7 @@ record a read and add a note next to it.
 | Committed store | `.trails/walks/<year-month>/<walk id>.jsonl`, one new file per walk, never edited | Two branches never touch the same file, so merges are clean on every host | One shared log with `merge=union` (GitHub's web merge ignores it) |
 | Local index | SQLite at `.git/trails/index.db`, rebuilt when the set of walk files changes | Never committed, shared by worktrees, 0.1 ms per lookup measured | Recompiling in memory per call |
 | Compiler | Plain Rust over walk events plus `git log`; versioned rules, parameters as flags | Deterministic, recompilable while testing | A Datalog or SQL rules engine |
-| Delivery | Blazes in the hook's own reply, plus `trails query` (CLI, JSON); MCP in slice 2 | The read that triggers the hook is the query | Prompt-time injection |
+| Delivery | Blazes in the hook's own reply, plus `trails query` (CLI, JSON); MCP in slice 2 | The read that triggers the hook is the query | Prompt-time injection (reopened by D-31 as a small overview; v1 open) |
 
 ## Rust or Go
 
@@ -70,7 +70,8 @@ Capture rules that follow from the decisions:
 - **Walks:** `UserPromptSubmit` opens a walk and `Stop` closes it, so one walk
   is one prompt (D-21). Subagent reads join the parent's walk through the
   shared session id (D-18).
-- **Never stored:** prompts, tool output, file contents, absolute paths (R-5).
+- **Never stored:** tool output, file contents, absolute paths (R-5).
+  Prompts depend on a config switch (D-27, R-20).
 
 Not verified: whether Codex fires hooks for any built-in read tool, whether
 Cursor's `postToolUse` fires on reads, and whether Copilot CLI and Cursor
@@ -117,8 +118,8 @@ duplicates if two branches pack the same walks.
 - Git is read by calling the `git` command; a pure-Rust git library can
   replace it if that proves slow.
 - v1 rules are R-10 in [`decisions.md`](decisions.md#r-10--compiler-v1-rules).
-  The cairn rule there assumes a `Trail:` git trailer in commit messages;
-  the cairn format is still open.
+  It was written assuming a `Trail:` git trailer in commit messages; since
+  2026-12-23 a cairn is a tool call (D-25), with its shape in R-18.
 
 ## Delivery
 
@@ -165,7 +166,8 @@ there is proof that trails help.
 - Network calls and telemetry; nothing leaves the machine except through the
   user's own `git push`.
 - Prompt-time injection; matching a prompt to trails without a model is too
-  crude.
+  crude. Reopened 2026-12-23: D-31 adds a small keyword-matched overview at
+  prompt time; whether it is in v1 is open.
 - Packing and pruning, until growth is measured on real use.
 
 ## Thin first slice
@@ -190,8 +192,8 @@ and test forks can be compared on exploration tokens and pass rate.
   fork); `--before <commit>` builds trails only from walks that started before
   a commit.
 
-Then: slice 2 adds the MCP server and skill, `trails pack`, and cairns from
-commit trailers; slice 3 a Codex adapter, then whichever of Cursor, Copilot
+Then: slice 2 adds the MCP server and skill, `trails pack`, and cairns (R-18,
+if they ship); slice 3 a Codex adapter, then whichever of Cursor, Copilot
 CLI or Gemini CLI people ask for. Packaging (plugin, Homebrew, release
 binaries) once slice 1 holds up.
 

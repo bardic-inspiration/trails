@@ -229,6 +229,163 @@ He considers the name ruled out long term by Entire's named feature "Trails"
 ("a named feature in entire, which is a major project operating in a similar
 space"). Name research: [`stack.md`](stack.md#name).
 
+### D-24 — Evidence, not process
+
+`2026-12-23` · Reif
+
+Reif compared a frontier model to a world-renowned explorer sent to build a
+log cabin in an unfamiliar valley:
+
+> "he hardly needs instructions on what to look for. Whatever old maps and
+> plans he can find lying around might be helpful data points to
+> cross-reference with his lay of the land... but anything governing his
+> process would just be frustrating."
+
+> "the idea is that this information helps the pioneer prioritize his survey
+> of the land. It doesn't dictate anything for him. It adds a behavioral
+> overlay so that he doesn't need to walk to every corner of the valley to see
+> it for himself."
+
+Trails hands the agent evidence (where others went, what came along, what was
+marked), never rules about how to work. A better agent should get more out of
+it, not less. "Evidence, not process" is the short form agreed in discussion.
+
+### D-25 — A cairn is a tool call
+
+`2026-12-23` · Reif
+
+> "I think it's a tool call. The LLM doesn't write to the store, but it knows
+> where it's reading and writing, and it can recognize when something is
+> important (especially when given written criteria for when/where/why to
+> place cairns, which I'd imagine the repo would provide if the user wanted to
+> make the most of cairns)."
+
+Keeps D-10 intact: the agent or the user chooses where a cairn goes, and
+Trails writes the record deterministically. Proposed shape:
+[R-18](#r-18--cairn-shape).
+
+### D-26 — Cairn safeguards are config; the tool stays narrow
+
+`2026-12-23` · Reif
+
+> "those safeguards on cairns are config-level. As with any tool development,
+> we need to be clear about what the tool itself solves, and what is up to the
+> user to implement effectively. The tool could ship with a template for
+> demonstration purposes. I wouldn't start off by using cairns at all, at
+> least not widely."
+
+On v1: "I'm on the fence as to whether to keep it for v1, but let's explore
+the idea more." Whether cairns ship in v1 is open
+([open questions](open-questions.md#cairns-and-intent)).
+
+### D-27 — Prompts can be committed, behind a config switch
+
+`2026-12-23` · Reif
+
+> "I think they could be committed. Earlier exploration raised a flag about
+> some users not wanting to commit their prompts to the repo. I've never felt
+> that way myself, but I suppose it's a valid consideration, in which case I
+> think it could be a switch in config."
+
+Replaces the prompt part of [R-5](#r-5--never-stored). Proposed modes and a
+secret scan: [R-20](#r-20--prompt-modes-and-a-secret-scan).
+
+### D-28 — Prompt keys and a private store: stub in v1, build later
+
+`2026-12-23` · Reif
+
+Reif asked whether walk files could carry keys to prompts kept in a private
+database instead of the prompts themselves. After the design in
+[R-21](#r-21--room-in-the-walk-format-for-a-prompt-key):
+
+> "This sounds like a later version feature to stub out, not develop in v1."
+
+### D-29 — Recency needs weight
+
+`2026-12-23` · Reif
+
+> "if an agent is building a new feature or doing a major refactor that is
+> different from the established paths, or if critical docs were recently
+> added but not yet visited/made into a worn "trail", if presented a certain
+> way, the trails data could be counterproductive. … especially in the case
+> where new, important things have been added but not well traveled, I think
+> there's a problem to solve. Recency needs some weight."
+
+The weak spot of any popularity signal: what's worn stays worn, and new ground
+looks like nothing. Proposed answer: [R-22](#r-22--two-numbers-per-file-walk-count-and-change-age).
+
+### D-30 — Two signals, kept apart; the metaphor is shorthand for math
+
+`2026-12-23` · Reif
+
+> "An expert tracker is going to notice fresh tracks alongside well worn
+> trails. They say two different things. Their combination says something
+> more."
+
+> "We can informally name those four classifications/profiles for the sake of
+> our design iteration, but let's make sure not to overapply the metaphor
+> prose where we're really talking about math applied to data."
+
+So how much a file is walked and how recently it changed stay separate
+signals, and the report can draw meaning from the pair. Names like "worn" or
+"fresh ground" are working labels; the spec states the numbers.
+
+### D-31 — Layered delivery, not one big map
+
+`2026-12-23` · Reif
+
+Reif asked: "Do we start with a high level repo overview, then narrow in to the
+file and code level, or just put it all in a map and rely on the agent to find
+what's most useful as it goes." He answered "Agreed." to this proposal:
+
+1. **At prompt time:** a short, bounded overview (a few hundred tokens) of
+   likely starting files for this prompt, plus recently changed, little-walked
+   files nearby. Matched by keyword from the prompt-submit hook, no model.
+2. **On read:** a one-line blaze for the file just opened (D-16).
+3. **On request:** the query tool for anything deeper (R-12).
+
+A full map up front costs tokens every session on parts the task never
+touches, and is the "more markdown" outcome D-15 rules out. The prompt-time
+layer reverses part of [R-16](#r-16--left-out-of-v1); whether it is in v1 is
+open ([open questions](open-questions.md#what-the-report-says)).
+
+### D-32 — FYI, not a contract
+
+`2026-12-23` · Reif
+
+> "presenting this data as a FYI, not a contract, is an important gradient to
+> understand. It needs to be heavy enough to be useful (as in, cut read
+> tokens), but not so heavy that it causes an agent to miss critical files, or
+> files that become critical later in the session"
+
+How to keep it that way: [R-23](#r-23--present-it-as-information-not-instructions).
+
+### D-33 — Optimize read tokens saved against missed files, per repo profile
+
+`2026-12-23` · Reif
+
+On the trade-off between read tokens saved and files the agent missed:
+
+> "Right, that's what we're optimizing for. I expect it varies with codebase
+> size, complexity, and cohesiveness, and more. A massive slop spaghetti repo
+> (or the codebase of a 30 year old enterprise that recently unleashed the
+> agentic firehouse) will have a different profile than a tightly focused dev
+> team's startup project from 2027, or a solo dev's indie game."
+
+Measuring it: [R-24](#r-24--tune-the-weight-against-a-missed-files-metric).
+Fitting it to the repo: [R-25](#r-25--thresholds-come-from-the-repo-not-fixed-defaults).
+
+### D-34 — MVP audience: open source, solo dev to small-medium team
+
+`2026-12-23` · Reif
+
+> "to get our MVP in working order, we're targeting open source projects from
+> the solo dev up to a small-medium sized team. We can and should anticipate
+> scale"
+
+Large enterprise repos are not the MVP's target. What follows for the MVP:
+[R-27](#r-27--what-the-mvp-audience-implies).
+
 ## Recommended, not confirmed
 
 Each came out of discussion or research. Reif has not said yes or no unless
@@ -250,8 +407,8 @@ where a walk becomes history. The walk part is now decided (D-21).
 `2026-12-18` / `2026-12-19` · proposed; from Mylyn's event-count decay
 
 Nothing is erased (D-7); fading is computed at compile or query time, by the
-number of later walks, so an idle repo doesn't forget everything. A cairn pins
-a trail against decay (D-2).
+number of later walks, so an idle repo doesn't forget everything. A cairn makes
+a trail more resistant to decay (D-2 and its 2026-12-23 follow-up, R-18).
 
 ### R-4 — Intent text comes only from text that already exists
 
@@ -267,6 +424,9 @@ message or cairn, the branch name, or the task title.
 Prompts, transcripts, tool output, file contents, absolute paths. Only paths,
 line ranges, counts and commit ids. This also answers the privacy pushback
 Entire got for committing whole sessions.
+
+Prompts: replaced on 2026-12-23 by D-27 (committed behind a config switch).
+The rest still stands.
 
 ### R-6 — Capture through agent hooks only, Claude Code first
 
@@ -306,7 +466,7 @@ end commits; hooks record only file and line range.
 
 Heat (reads 1, edits 2, fading by later walks); read-before-edit links
 (support counts walks); dead ends; insertions and deletions from the diff;
-cairns pin their walk; a git co-change map as the baseline from the same
+cairns slow decay on their targets (R-18); a git co-change map as the baseline from the same
 tool. Rules carry a version (`--rules v1`) and thresholds are flags, so one
 history can be recompiled under new rules while testing.
 
@@ -360,6 +520,212 @@ Prompt-time injection; a generated `TRAILS.md` (also ruled out by D-15);
 symbols and parsing (tree-sitter, language servers); reading Entire or Agent
 Trace records; any UI; network calls and telemetry; packing and pruning until
 growth is measured. Full list: [`stack.md`](stack.md#left-out-of-v1).
+
+Prompt-time injection: reopened on 2026-12-23 by D-31 (a small prompt-time
+overview); whether it is in v1 is open.
+
+### R-17 — Report signals: trailheads, worn paths, overgrowth
+
+`2026-12-23` · proposed in discussion, following D-24
+
+What would save an agent the most exploration:
+
+- **Trailheads:** where walks with a similar ask usually started, which skips
+  the first blind greps. How they are found: [R-19](#r-19--trailheads-are-computed-not-cairns).
+- **Worn paths:** files usually read together, so one read suggests the next.
+  R-10's read-before-edit links are one kind.
+- **Overgrowth:** areas no walk has crossed lately, a hint that they may be
+  stale or abandoned.
+
+A trail says people came here, not why. The agent works out "why here" once it
+arrives, so Trails doesn't need to store reasons (D-14).
+
+### R-18 — Cairn shape
+
+`2026-12-23` · proposed, building on D-25 and D-26
+
+- **Call:** `trails cairn <target> --why "..."`, a CLI command first and an
+  MCP tool later. People use the same command.
+- **Record Trails writes:** target (repo-relative path, optional line range or
+  symbol); placed by (human or agent) plus the walk id, which ties it to the
+  prompt; commit and time; a short why with a hard length cap.
+- **Effect:** puts a floor under decay for its target (D-2 follow-up: cairns
+  modulate decay, they don't override it), and shows up as a blaze when an
+  agent reads the target. A signal, never a rule.
+- **Lifecycle:** follows git renames. If the target is deleted, the cairn is
+  marked orphaned, not erased (D-7). Removing one is an explicit command.
+- **Criteria:** the repo's own guidance on when a cairn is worth placing, in
+  `AGENTS.md` or `.trails/cairns.md`.
+- **Tool vs config (D-26):** the tool owns the record, its provenance fields
+  and the decay floor. Caps, weighting and hardening are policy in config,
+  shown in a demo template. Example policies: a cap per walk; agent cairns
+  weighted below human ones; an agent cairn that hardens only when a second
+  walk places one at the same spot. Provenance is the part the tool must get
+  right, so that config has something to act on.
+
+Why keep cairns at all: decay buries places that matter but are rarely visited
+(a migration, a security config, an invariant nobody touches for months).
+Cairns cover that blind spot of a purely behavioral signal. The risk is that
+they become the one hand-curated part and drift toward another `AGENTS.md`,
+hence the narrow primitive. Open: whether the why is allowed, or a cairn is a
+bare marker ([open questions](open-questions.md#cairns-and-intent)).
+
+### R-19 — Trailheads are computed, not cairns
+
+`2026-12-23` · proposed; Reif asked, hasn't decided
+
+A trailhead is behavior: where walks actually started. A cairn is a deliberate
+mark. Making trailheads cairns would turn the emergent signal into curation.
+The compiler finds them at query time from walks' first few footsteps, grouped
+by a stand-in for the ask:
+
+- **Destination** (what the walk ended up editing): clean and needs no model,
+  but a new session doesn't know its destination yet.
+- **Branch or issue title:** usually there, cheap, a rough match.
+- **The prompt,** by plain keyword match: the best match, still no model;
+  needs prompts stored (D-27, R-20).
+
+The commit is where a walk lands, its outcome, not a trailhead. A person may
+still place a cairn at a trailhead ("start here for auth work"). That is a
+signpost, an exception, not what a trailhead is. Trailheads fade like any
+trail.
+
+### R-20 — Prompt modes and a secret scan
+
+`2026-12-23` · proposed, following D-27
+
+`prompts = full | keywords | off`. Keywords mode stores only terms extracted
+deterministically, so trailhead matching (R-19) still works when full text is
+off. Whatever the default, a deterministic secret scan on write
+(gitleaks-style pattern matching) runs before a prompt enters a walk file.
+
+Who would turn full text off: anyone who pastes secrets into prompts (the real
+risk, since scrubbing git history is painful), public repos, teams bound by
+client confidentiality, and people who'd rather their phrasing and dead ends
+not become a reviewable record.
+
+### R-21 — Room in the walk format for a prompt key
+
+`2026-12-23` · proposed; the private store itself waits for a later version
+(D-28)
+
+v1's walk format gives the prompt a field that can hold either text or a key,
+so the later feature needs no format change. The later design, modeled on Git
+LFS's pointer files:
+
+- The walk file stores a key, a hash of the prompt keyed with a team secret
+  (an HMAC), so short prompts can't be guessed by hashing likely text.
+- The text goes to a private store under that key. Options: local only (in
+  `.git/trails/`, each developer sees only their own prompts), a private
+  sibling repo (access is repo permissions; the simplest shared option), or a
+  team server or bucket (most flexible, but infrastructure to run).
+- The compiler resolves the keys it can reach. Anyone without access still
+  gets the trail, without prompt matching.
+- Deleting a prompt from the store forgets it cleanly; the pointer in history
+  stops resolving.
+
+Cost: the first part of Trails that isn't just files in the repo.
+
+### R-22 — Two numbers per file: walk count and change age
+
+`2026-12-23` · proposed, following D-29 and D-30
+
+Each file or range gets two separate numbers: a **decayed walk count** (how
+much agents have read or edited it, weighted toward recent walks, R-3) and a
+**change age** from git (how long since it was added or last changed). Working
+labels for regions of that space:
+
+| Label | Walk count | Change age |
+|---|---|---|
+| Worn | high, recent | any |
+| Overgrown (R-17's overgrowth) | high, but not lately | any |
+| Fresh ground | low or zero | recent |
+| Off-trail | the current walk has left all walked paths | any |
+
+What the pair says that neither says alone:
+
+- High walk count, recent change: an area agents rely on just moved; their old
+  reading habits may be wrong there. Worth a closer look, not a faster one.
+- Low walk count, recent change: new material nobody has used yet (the
+  new-docs case in D-29).
+- High walk count, old change: stable and well understood.
+- Walks drifting off a path after a change: the change rerouted work; visible
+  only by comparing the two over time.
+
+Also: walks on the current branch count more, so a refactor branch wears its
+own trail within a few prompts; and counts are shown with zeros ("0 walks,
+added 2 days ago"), never as a ranked list where unwalked files drop off.
+
+### R-23 — Present it as information, not instructions
+
+`2026-12-23` · proposed, following D-32
+
+- **Additive only:** Trails says where to look first, never what to skip. A
+  file it doesn't mention is as reachable as it is today, so the worst case is
+  the agent's normal search.
+- **Plain numbers, no imperatives:** "41 walks, last changed 3 days ago", not
+  "start here" or "ignore this". Agents weigh numbers; they tend to obey
+  instructions. (Supersedes the "start here" wording in R-12.)
+- **Sample size shown:** 2 walks and 200 walks must not read with the same
+  confidence.
+- **Follows the session:** a blaze on every read reflects where the agent is
+  now, so a file that becomes critical mid-session shows up then, not only in
+  the prompt-time guess.
+
+### R-24 — Tune the weight against a missed-files metric
+
+`2026-12-23` · proposed, following D-32 and D-33
+
+Treat the weight as a few tunable numbers (how many files the overview lists,
+how much a blaze says, the thresholds between R-22's regions) and sweep them in
+the benchmark. Two metrics against each other:
+
+- **Read tokens saved** against the control run.
+- **Missed files:** files the final change needed (edited, or required to pass
+  tests) that the agent found late or never read.
+
+The target setting is where read tokens drop most before missed files start to
+climb. Details: [`evaluation.md`](evaluation.md#weight-and-repo-profiles).
+
+### R-25 — Thresholds come from the repo, not fixed defaults
+
+`2026-12-23` · proposed, following D-33
+
+Trails measures the repo it is in and sets thresholds from the data, still with
+no model:
+
+- **Size:** files and lines an agent could read.
+- **Concentration:** how unevenly walks spread across files.
+- **Clustering:** how reliably the same files are read together.
+- **Churn:** how fast files change relative to how often they're walked; high
+  churn means faster decay.
+
+Thresholds become relative ("top few percent by walk count here"). Below some
+walk count, Trails stays quiet; on a small repo the agent may read most of it
+anyway, and that is an honest result.
+
+### R-26 — Record the same everywhere; adapt only in the compiler
+
+`2026-12-23` · proposed, from Reif's point that git "works like a charm for all
+these cases"
+
+Git fits every kind of repo because it records facts and leaves judgment to
+its users. Trails borrows the split: the walk store records what happened, the
+same way in every repo; all variation between repo profiles lives in the
+compiler's interpretation, which is adaptive and configurable. Caveat (Reif:
+"Fair point"): git has scale edges of its own (huge monorepos, binaries
+needing LFS), worth remembering as walk files pile up.
+
+### R-27 — What the MVP audience implies
+
+`2026-12-23` · proposed, following D-34
+
+- **Cold start matters most:** small teams produce walks slowly, so measure
+  early how few walks Trails needs before it says anything useful.
+- **Benchmark corpus:** open source repos in that size range, which can be
+  forked freely for control and test runs.
+- **Anticipate scale cheaply:** keep walk files append-only and compactable
+  (R-7, `trails pack` in R-13), so a busy repo doesn't hit a wall.
 
 ## Superseded
 
