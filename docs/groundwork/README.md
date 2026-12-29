@@ -2,9 +2,10 @@
 
 Everything worked out about Trails before the spec, compiled so a spec author
 (person or agent) can start cold. These notes feed [`SPEC.md`](../../SPEC.md);
-they are not the spec.
+they are not the spec. The first version is summed up in the
+[MVP brief](../mvp-brief.md).
 
-`status: pre-spec` · compiled 2026-12-22, updated 2026-12-23 · "trails" is a working name
+`status: pre-spec` · compiled 2026-12-22, updated 2026-12-29 · "trails" is a working name
 (see [D-23](decisions.md#d-23--trails-is-the-working-name-only)).
 
 ## What Trails is

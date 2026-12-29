@@ -7,8 +7,8 @@ decision into `DECISIONS.md`.
 
 ## Raised directly with Reif, waiting on him
 
-- **First test repo.** One with real Claude Code history already on disk makes
-  `trails import` useful from the start. (Stack research, 2026-12-22.)
+- **Shell capture in the first slice?** R-28 recommends it; without it the
+  hooks miss most reads and edits. (2026-12-29.)
 - **Repo growth on big teams.** Is ~1.2 MB a year per active developer
   acceptable, or should old raw walks expire after `trails pack`? (2026-12-22.)
 - **The final name.** "trails" is the working name (D-23).
@@ -27,9 +27,6 @@ Reif: plumbing first, then test (D-11). Still to pin down for the spec:
 - **What turns footprints into a trail:** repetition, recency, or how many
   separate walks agree? (Whiteboard question, 2026-12-18.) R-10 proposes
   support counted in walks and decay by later walks.
-- **Prompt-time overview in v1?** D-31 agreed on layered delivery, which
-  brings back prompt-time injection that R-16 left out of v1. In v1, or
-  slice 2?
 - **Recency details** (R-22): how change age is measured (added, last
   changed, or both), how much current-branch walks count, and where the
   region boundaries sit.
@@ -40,10 +37,6 @@ Reif: plumbing first, then test (D-11). Still to pin down for the spec:
 
 ## Cairns and intent
 
-- **Cairns in v1 at all?** Reif is on the fence (D-26). The middle path
-  proposed on 2026-12-23: the store knows a cairn record and one command
-  places it, nothing more; testing then shows whether decay ever buries
-  something that mattered.
 - **Model-written why, or a bare marker?** R-18's record has a capped "why".
   When an agent places a cairn, that is model-written text in the store
   (D-10, D-14). Asked 2026-12-23, not answered.
@@ -55,7 +48,6 @@ Reif: plumbing first, then test (D-11). Still to pin down for the spec:
 
 ## Prompts and trailheads
 
-- **Default for the prompt switch** (D-27): full, keywords or off (R-20)?
 - **What groups trailheads** (R-19): destination, branch or issue title,
   prompt keywords, or a mix? Reif asked whether trailheads should be cairns;
   the recommendation is no.
@@ -87,8 +79,6 @@ design serves navigation; for the other two only directions exist
 
 ## Evaluation
 
-- **The margin** for "without scoring significantly lower" (D-13). 2 points
-  was suggested.
 - **The missed-files limit** (R-24): how many late or missed files are
   acceptable for a given saving in read tokens.
 - **Which benchmarks and repos.** Benchmarks with history, paired forks, or

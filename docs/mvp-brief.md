@@ -35,7 +35,7 @@ It has to stay out of the way: fast, cheap, easy to use, and soon forgotten
 
 | Stage | What happens | Status |
 |---|---|---|
-| **Record** | Claude Code hooks log each file read, edit, create and delete. Searches aren't logged. Subagents count. No model, no tokens. | D-10, D-14, D-17, D-18; hooks R-6 |
+| **Record** | Claude Code hooks log each file read, edit, create and delete, including those done through the shell. Searches aren't logged. Subagents count. No model, no tokens. | D-10, D-14, D-17, D-18; hooks R-6, shell R-28 |
 | **Store** | Each prompt produces one small file (a *walk*) under `.trails/`, committed with the code. No code or transcripts in it. | D-6, D-20, D-21; format R-5, R-7 |
 | **Compile** | A local index is rebuilt from the walks and `git log`. Per file it keeps two numbers apart: how much agents use it, weighted to recent walks, and how recently it changed. It also links files read before an edit to the file edited. | D-8, D-29, D-30; rules R-8, R-10, R-22 |
 | **Deliver** | Small facts, in layers: an overview at prompt time, a one-line note when a file is opened (a *blaze*), and a query command for more. | D-16, D-31; rules R-11, R-12 |
@@ -57,8 +57,8 @@ session.ts: 17 walks, changed 3 days ago. 14 of them went on to edit token.ts.
 | `trails init`, the Claude Code hooks, `trails compile` | Codex and other agents |
 | `trails import`: build walks from existing Claude Code logs | MCP server and skill |
 | Blazes and `trails query` (command line, JSON) | Packing old walks |
-| Prompt-time overview, behind a switch (*choice 2*) | Cairns (*choice 3*) |
-| A git-only version of the same hints, to compare against | Stored prompts (*choice 4*), private prompt store (D-28) |
+| Prompt-time overview, built last, behind a switch (D-36) | Cairns (D-37) |
+| A git-only version of the same hints, to compare against | Stored prompts (D-38), private prompt store (D-28) |
 | Test switches: hints off; history cut off at a commit | Symbols, any UI |
 
 The base is the [thin first slice](groundwork/stack.md#thin-first-slice). The
@@ -74,7 +74,7 @@ needs a format change later.
 Three gates, cheapest first (*new* as a sequence). A failed gate stops the
 build until we know why.
 
-1. **Replay, no agent runs.** Import past sessions and hold some back. From the
+1. **Replay, no agent runs.** Start with ttrpg-library (D-39). Import past sessions and hold some back. From the
    first files a held-back walk opened, does Trails predict the files it went
    on to edit better than git co-change does? If not, recording reads adds
    nothing, and we find out before building delivery.
@@ -88,14 +88,14 @@ build until we know why.
 | Measure in gate 2 | Pass |
 |---|---|
 | Read tokens, and total cost | Lower than without Trails, and lower than git-only |
-| Solve rate | Within the margin (*choice 1*) |
+| Solve rate | No more than 10 points lower (D-35) |
 | Missed files: needed for the change, found late or never (R-24) | No higher than without Trails |
 | Time added per file read | Under 10 ms for 95% of reads |
 
 Results are reported per kind of repo, not as one average (D-33).
 
-**The margin sets the bill (*new*).** Rerunning the same task flips 9 to 19% of
-outcomes. At that noise, confirming a margin takes about this many paired runs
+**Why 10 points.** Rerunning the same task flips 9 to 19% of outcomes. At that
+noise, confirming a margin takes about this many paired runs
 for each comparison, and more if they repeat only a few tasks (one-sided 5%
 test, 80% power, no true difference):
 
@@ -105,40 +105,25 @@ test, 80% power, no true difference):
 | 5 points | 220 to 470 |
 | 10 points | 60 to 120 |
 
-## Choices for Reif
+## Still open for Reif
 
-Most important first. The spec can't settle these on its own.
-
-1. **How much worse is still "not significantly lower"?** Suggested: 10 points
-   for the MVP, stated openly, with missed files as the more sensitive warning.
-   Tighten it once there's a reason to pay for more runs. The 2 points floated
-   earlier is out of reach at this size.
-2. **Is the prompt-time overview in?** Suggested: yes, built last and kept only
-   if gate 2 favors it. A blaze appears only once a file is open, so without
-   the overview nothing points to a new, unread file, which is the case D-29
-   worries about. Cost: some tokens on every prompt.
-3. **Do cairns ship?** Suggested: no, reserve the record only. The MVP tests
-   whether behavior alone is enough, and hand-placed markers would blur the
-   answer. Cost: important but rarely visited files can fade until cairns land.
-4. **Are prompts stored?** D-27 allows it behind a switch. Suggested: not in
-   the MVP. On a public repo a stored prompt is public for good, and storing
-   them calls for a secret scan (R-20). The overview can match the prompt's
-   words against file paths and commit messages instead. Cost: a rougher match.
-5. **Which repo first?** Suggested: a mid-size open source repo whose Claude
-   Code logs are still on disk, because gate 1 needs them. Logs from cloud
-   sessions may be gone.
-6. **The final name.** Needed before gate 3, not before the spec. After that,
-   the folder and command names sit in other people's repos.
+1. **Is shell capture in the first version (R-28)?** Suggested: yes. In a
+   sample of real sessions, nearly every read and edit went through the shell,
+   so hooks on the Read and Edit tools alone would record almost nothing. Cost:
+   a parser to build and keep up, and some reads it won't recognize.
+2. **The final name** (D-23). Needed before gate 3, not before the spec. After
+   that, the folder and command names sit in other people's repos.
 
 ## For the spec to resolve
 
 Gaps found while writing this. All *new*, each with a suggested answer.
 
 - **Edit counts can't come from commits (R-9).** A prompt often ends before
-  anything is committed, and squash merges drop the commits in between. Record
-  lines added and removed from the edit itself.
-- **Some reads go through the shell.** `cat` and `sed` don't trigger the Read
-  hook. Measure how many reads that hides before settling what to capture.
+  anything is committed, and squash merges drop the commits in between. Take
+  them from the working tree before and after each edit, as R-28 does.
+- **Most logs for gate 1 are in the cloud.** The ttrpg-library sessions checked
+  ran in cloud containers, so their logs aren't on a local disk. The transcripts
+  still exist, tool calls included; `trails import` needs a way to get them as files.
 - **Prompts don't always end cleanly.** Claude Code's `Stop` hook doesn't run
   after an interrupt or an API error, and its prompt hook also runs when a
   background subagent reports back
