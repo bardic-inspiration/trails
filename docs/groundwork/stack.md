@@ -1,17 +1,17 @@
 # Stack research for v1
 
-Implementation research toward a first version, from 2026-12-22. Two choices
+Research snapshot from 2026-12-22. For current storage, capture and CLI
+contracts use the [specification](../../SPEC.md). Two choices
 here are decided (Rust, D-22; walk files in the working tree, D-20); the rest
 is a recommendation (R-6 to R-13 in [`decisions.md`](decisions.md)). The test
 everything was picked against is Reif's bar (D-19): nothing to run in the
 background, nothing that slows an agent down, nothing in git that can
 conflict.
 
-**Summary of the recommendation:** one small Rust binary with no daemon, no
+**Research proposal, including illustrative examples below.** one small Rust binary with no daemon, no
 git hooks and no model. Agent hooks call it on each file read (about 1.5 ms),
 it writes one new file per walk under `.trails/`, and it answers with blazes
-from a local SQLite index. Claude Code first, because its hooks can both
-record a read and add a note next to it.
+from a local SQLite index. Both Claude Code and Codex feed the index.
 
 ## Layers
 
@@ -50,13 +50,12 @@ to cross-compile SQLite. Neither touches the person installing Trails.
 ## Capture across agents
 
 Every major coding agent now has hooks, but only some can both see a read and
-answer it with a note. v1 targets Claude Code alone and keeps the event format
-agent-neutral.
+answer it with a note. v1 targets Claude Code and Codex with a shared event format.
 
 | Agent | Sees file reads | Can add a blaze beside the read | Project hook file | In v1 |
 |---|---|---|---|---|
 | Claude Code | Yes: `PostToolUse` on Read, Edit, Write with `tool_input.file_path`; subagent calls fire the same hooks with `agent_id` | Yes: `additionalContext`, placed beside the tool result, up to 10,000 characters | `.claude/settings.json` or a plugin's `hooks/hooks.json` | Yes |
-| Codex | Partly: hooks fire for shell, `apply_patch` and MCP tools; reads mostly happen through shell, so paths must be parsed from `cat`, `sed -n` and the like | Yes: `additionalContext` on `PostToolUse` | `.codex/hooks.json`; each hook trusted by hash | Slice 3 |
+| Codex | Partly: hooks fire for shell, `apply_patch` and MCP tools; reads mostly happen through shell, so paths must be parsed from `cat`, `sed -n` and the like | Yes: `additionalContext` on `PostToolUse` | `.codex/hooks.json`; each hook trusted by hash | Yes |
 | Cursor | Yes: `beforeReadFile` gives `file_path` | Not on the read (allow or deny only); `postToolUse` has `additional_context` | `.cursor/hooks.json`; also loads Claude Code hooks | Later |
 | Gemini CLI | Yes: `AfterTool` on `read_file` | Yes: `additionalContext` | `settings.json` | Later |
 | Copilot CLI | Yes: `postToolUse` | Yes | `.github/hooks/*.json`; also reads `.claude/settings.json` | Later |
@@ -72,7 +71,7 @@ Capture rules that follow from the decisions:
   is one prompt (D-21). Subagent reads join the parent's walk through the
   shared session id (D-18).
 - **Never stored:** tool output, file contents, absolute paths (R-5).
-  Prompts depend on a config switch (D-27, R-20).
+  v1 stores no prompts (D-38).
 
 Not verified: whether Codex fires hooks for any built-in read tool, whether
 Cursor's `postToolUse` fires on reads, and whether Copilot CLI and Cursor
@@ -157,8 +156,7 @@ there is proof that trails help.
 - A daemon or background service (Claude Code's HTTP hooks could post to one,
   but a running process is what people notice).
 - Git hooks; commits are read from `git log` at compile time.
-- Agents other than Claude Code; Codex next because its reads need a
-  shell-command parser.
+- Agents other than Claude Code and Codex.
 - Symbols and parsing (tree-sitter, language servers); file plus line range
   first.
 - Reading Entire checkpoints or Agent Trace records (Agent Trace 0.1.0 records
@@ -173,30 +171,9 @@ there is proof that trails help.
 
 ## Thin first slice
 
-The smallest build that can run the paired-fork test
-([`evaluation.md`](evaluation.md#paired-forks)). Done when one repo's control
-and test forks can be compared on exploration tokens and pass rate.
-
-- **`trails init`:** adds the two `.gitattributes` lines and the Claude Code
-  hooks to `.claude/settings.json`. Nothing else changes.
-- **`trails hook claude`:** records Read, Edit and Write footsteps to the
-  pending file, opens a walk on `UserPromptSubmit`, writes the walk file on
-  `Stop`.
-- **`trails import`:** builds walks from existing Claude Code session logs
-  (each hook receives the log's path as `transcript_path`). Trails on day one,
-  and the way to build a fork's trails from history before the fork point.
-- **`trails compile`:** heat, read-before-edit links, dead ends, plus the git
-  co-change baseline, into the index.
-- **Blazes** answered from the index inside the same `PostToolUse` call.
-- **`trails query`:** CLI with JSON output.
-- **Test switches:** `TRAILS=off` records but sends no blazes (the control
-  fork); `--before <commit>` builds trails only from walks that started before
-  a commit.
-
-Then: slice 2 adds the MCP server and skill, `trails pack`, and cairns (R-18,
-if they ship); slice 3 a Codex adapter, then whichever of Cursor, Copilot
-CLI or Gemini CLI people ask for. Packaging (plugin, Homebrew, release
-binaries) once slice 1 holds up.
+The [capture contracts](../../SPEC.md#the-contracts) cover both
+hosts. The first evidence gate is [held-out replay](../../spec/replay.md).
+Live delivery requires a pass before [paired evaluation](../../spec/trials.md).
 
 ## Name
 

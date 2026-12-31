@@ -11,8 +11,7 @@ Dates are Pacific time.
 - **Superseded (S-n):** ideas that were considered and replaced, kept so the
   reasoning isn't lost.
 
-None of these has been acted on in code yet, so none is in the repo's
-[`DECISIONS.md`](../../DECISIONS.md) ([README](README.md#how-this-feeds-the-repos-own-process)).
+See [how to use these notes](README.md#how-this-feeds-the-repos-own-process).
 
 ## Decided
 
@@ -441,10 +440,56 @@ only help if the files they crossed still exist. core was largely rebuilt in
 December. Its strong test suite makes it a good second repo with a different
 profile (D-33).
 
-## Recommended, not confirmed
+### D-40 — v1 is for Claude Code and Codex
 
-Each came out of discussion or research. Reif has not said yes or no unless
-noted.
+`2026-12-29` · Reif
+
+> "I'm developing this first version for both Claude and Codex, also using
+> both."
+
+Both hosts record and receive hints in the first version. Replaces R-6's order.
+
+### D-41 — v1 captures shell work, conservatively
+
+`2026-12-29` · Reif, as recorded in PR 4; no quote kept
+
+Acts on R-28. "Conservatively" means that anything unclear is skipped and
+counted. The [shell contract](../../spec/shell.md) says how: reads are parsed,
+edits are observed by comparing the tree.
+
+### D-42 — Developers choose which walks to commit
+
+`2026-12-29` · Reif, as recorded in PR 4; no quote kept
+
+Narrows D-6. The store is still committed, but each walk is a file a developer
+can leave out. D-44 covers cloud sessions, where an agent may commit first.
+
+### D-43 — Trails uses Trails
+
+`2026-12-29` · Reif
+
+> "Trails itself will use trails once we have a working version."
+
+The [recording check](../../spec/recording-check.md) turns recording on here as
+soon as capture works. Hints follow once they are built and reviewed.
+
+### D-44 — Cloud agents may push walks in three repos
+
+`2026-12-31` · Reif
+
+> "yes, cloud agents can push walks in all three repos"
+
+The repos are Trails, ttrpg-library and core. Walks reach the remote before a
+person has looked at them, and review happens in the pull request. Otherwise
+most cloud work would be lost with its container. Any other repo decides for
+itself when it [sets up](../../spec/setup.md#cloud-sessions).
+
+## Research recommendations
+
+These are dated proposals. The [v1 contract](../../SPEC.md) governs. It replaces
+R-6's order (D-40), stores a walk as parts where R-7 has one file, keeps the
+index per worktree where R-8 shares it, and uses a window of recent walks in
+place of R-2, R-3 and R-10's weights.
 
 ### R-1 — Grain: footstep, walk, commit
 

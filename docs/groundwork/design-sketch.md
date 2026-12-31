@@ -1,6 +1,6 @@
 # Design sketch
 
-The system as it stands before the spec, in four stages. This file describes
+A research sketch in four stages. [SPEC.md](../../SPEC.md) governs v1. This file describes
 how the pieces fit; the reasons and the status of each piece live in
 [`decisions.md`](decisions.md), and implementation detail in
 [`stack.md`](stack.md). Terms are defined in [`vocabulary.md`](vocabulary.md).
@@ -22,17 +22,14 @@ Agent hooks record footsteps as the agent works: reads, edits, creates and
 deletes, with path and line range. Searches are not recorded (D-17). Every
 agent counts, subagents included; a subagent's footsteps join its parent's
 walk (D-18). One prompt opens and closes one walk (D-21). Nothing is written by
-a model and the agent never sees the writing (D-10, D-14). Recommended:
-Claude Code hooks only for v1, no daemon, no git hooks (R-6).
+a model and the agent never sees the writing (D-10, D-14). Both Claude Code and Codex use host hooks, without a daemon or Git hooks.
 
 ## 2. Store
 
 When a walk ends, its footsteps are folded into one walk file in the working
 tree, where it shows in `git status` and goes in with the next ordinary
 commit (D-6, D-20). Recommended: one JSONL file per walk so merges never
-conflict (R-7). Transcripts and code are never stored (R-5). Prompts are
-stored or not by a config switch (D-27, R-20); a later version may keep them in
-a private store behind keys (D-28, R-21).
+conflict (R-7). Transcripts and code are never stored (R-5). Prompts stay out of v1 (D-38).
 
 ## 3. Compile
 
@@ -58,7 +55,7 @@ markdown (D-15):
 - **Blazes** (D-16): when an agent opens a file, the same hook that records the
   read answers with a one- or two-line note if the trail is strong, and says
   nothing otherwise (R-11, R-14). The read is the query.
-- **Query tool** (R-12): the agent passes starting points and a token budget
+- **Query tool** (R-12): the agent passes starting points and a byte budget
   and gets a ranked list back. CLI first, MCP later.
 
 Proposed signals for all three, as plain numbers with sample sizes (R-23): trailheads, worn paths and overgrowth (R-17, R-19).

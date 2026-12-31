@@ -1,17 +1,16 @@
 # Trails groundwork
 
-Everything worked out about Trails before the spec, compiled so a spec author
-(person or agent) can start cold. These notes feed [`SPEC.md`](../../SPEC.md);
-they are not the spec. The first version is summed up in the
+Source notes for [the v1 specification](../../SPEC.md). The specification
+governs product behavior, including both Claude Code and Codex. The first version is summed up in the
 [MVP brief](../mvp-brief.md).
 
-`status: pre-spec` · compiled 2026-12-22, updated 2026-12-29 · "trails" is a working name
+`status: research` · compiled 2026-12-22, updated 2026-12-29 · "trails" is a working name
 (see [D-23](decisions.md#d-23--trails-is-the-working-name-only)).
 
 ## What Trails is
 
 Trails records where coding agents actually go in a repo (the files they read
-and edit, prompt by prompt), commits that record alongside the code, and
+and edit, prompt by prompt), lets developers commit selected walks, and
 compiles it into small, deterministic hints that let the next agent find its
 way without re-exploring the codebase.
 
@@ -50,12 +49,11 @@ while, you forget it ever wasn't there."
 | [`evaluation.md`](evaluation.md) | Read precision and efficiency, the win condition as a test, baselines, retroactive trails. |
 | [`prior-art.md`](prior-art.md) | Neighboring projects, research to borrow, signs of demand, where Trails must differ. |
 | [`origins.md`](origins.md) | The May 2026 "intent as wayfinding" idea and the older ideas pinned on the whiteboard. |
-| [`open-questions.md`](open-questions.md) | Everything still undecided, in one list. |
+| [`open-questions.md`](open-questions.md) | Questions raised during research. |
 
 **Rule of thumb for the spec author:** anything marked *Decided* is settled
 unless Reif reopens it. Anything marked *Recommended* is a starting point to
-confirm or replace. Anything in [`open-questions.md`](open-questions.md) must
-not be built against until answered.
+confirm or replace. Check [open questions](../../SPEC.md#boundaries-and-open-questions) before assuming a design is settled.
 
 ## Where this came from
 
@@ -70,8 +68,6 @@ should be rechecked before the spec relies on it.
 
 ## How this feeds the repo's own process
 
-Per [`AGENTS.md`](../../AGENTS.md) "Recording decisions", `DECISIONS.md` logs
-only decisions a PR acts on. Nothing here has been acted on yet, so
-[`decisions.md`](decisions.md) holds them until the spec PR adopts them; that
-PR moves the ones it uses into `DECISIONS.md` and the unresolved ones into
-`SPEC.md` "Open questions".
+See [the contributor guide](../../AGENTS.md). PR descriptions record each
+decision acted on and its rationale. Cite the product IDs in
+[decisions.md](decisions.md) and carry unresolved questions into the spec.

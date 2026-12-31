@@ -1,14 +1,12 @@
 # Open questions
 
-Everything still undecided, in one list. Don't build against these. Each
-names where it came from and, where one exists, the recommendation on the
-table. When the spec settles one, move the answer into `SPEC.md` and the
-decision into `DECISIONS.md`.
+Research questions and candidate answers. The [spec](../../SPEC.md) settles
+v1 behavior. Its [open questions](../../SPEC.md#boundaries-and-open-questions)
+identify the decisions still needed for release.
 
-## Raised directly with Reif, waiting on him
+## Owner questions
 
-- **Shell capture in the first slice?** R-28 recommends it; without it the
-  hooks miss most reads and edits. (2026-12-29.)
+- **Shell capture** is settled by D-41 and the [shell contract](../../spec/shell.md).
 - **Repo growth on big teams.** Is ~1.2 MB a year per active developer
   acceptable, or should old raw walks expire after `trails pack`? (2026-12-22.)
 - **The final name.** "trails" is the working name (D-23).
@@ -56,9 +54,9 @@ Reif: plumbing first, then test (D-11). Still to pin down for the spec:
 
 ## Store and history
 
-- **Who commits walk files, and when.** "With the next ordinary commit, by the
-  agent or the developer" is the recommendation. What about walks that end
-  with no commit, or on a branch that's thrown away?
+- **Who commits walk files, and when.** Settled for v1 in
+  [the lifecycle](../../spec/lifecycle.md#getting-walks-into-history) and,
+  for cloud sessions, D-44.
 - **Moves and renames.** When `auth/` becomes `identity/`, do trails follow
   (git rename detection at compile time)?
 - **Deleted code.** D-7 says deletions are trails and history is kept. Does a
@@ -93,7 +91,5 @@ design serves navigation; for the other two only directions exist
   not designed.
 - **Reading other tools' records** (Entire checkpoints, Agent Trace) as
   inputs: left out of v1 (R-16). Later?
-- **Agents after Claude Code.** Codex next (needs shell-command parsing for
-  reads), then others. Unverified: whether Codex fires hooks for a built-in
-  read tool, whether Cursor's `postToolUse` fires on reads, whether Copilot
+- **Agents beyond Claude Code and Codex.** Unverified: whether Cursor's `postToolUse` fires on reads, whether Copilot
   CLI and Cursor accept Claude Code hook payloads unchanged.
