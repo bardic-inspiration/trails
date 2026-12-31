@@ -55,8 +55,8 @@ Reif: plumbing first, then test (D-11). Still to pin down for the spec:
 ## Store and history
 
 - **Who commits walk files, and when.** Settled for v1 in
-  [the lifecycle](../../spec/lifecycle.md#getting-walks-into-history), apart from
-  cloud sessions.
+  [the lifecycle](../../spec/lifecycle.md#getting-walks-into-history) and,
+  for cloud sessions, D-44.
 - **Moves and renames.** When `auth/` becomes `identity/`, do trails follow
   (git rename detection at compile time)?
 - **Deleted code.** D-7 says deletions are trails and history is kept. Does a

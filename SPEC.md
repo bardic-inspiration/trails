@@ -49,7 +49,8 @@ flowchart LR
 There is no model, daemon, network call, telemetry, Git hook, automatic commit
 or generated Markdown (D-10, D-14, D-15, R-6). Trails gives evidence and never
 instructions, and never says what to skip (D-24, D-32). Data moves between
-machines only through ordinary commits.
+machines only through ordinary commits. In this repo, ttrpg-library and core,
+cloud agents may push walks before a person looks at them (D-44).
 
 ## The contracts
 
@@ -92,7 +93,6 @@ Open, for the owner:
 
 | Question | Needed by | Recommendation until answered |
 |---|---|---|
-| May cloud agents push walks before a person has looked at them? | Turning recording on (T15) | Yes for these three repos. Review happens in the pull request. |
 | Are the [recording check bars](spec/recording-check.md#pass) right? | T15 | As written |
 | Which past sessions may be imported for replay? | T21 | None assumed |
 | Is one prompt the right unit (D-21), if plans and edits usually fall in different prompts? | Gate 1, which measures it | Keep D-21 |

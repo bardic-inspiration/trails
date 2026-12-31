@@ -462,8 +462,7 @@ edits are observed by comparing the tree.
 `2026-12-29` · Reif, as recorded in PR 4; no quote kept
 
 Narrows D-6. The store is still committed, but each walk is a file a developer
-can leave out. How that works in cloud sessions, where an agent may commit first,
-is an [open question](../../SPEC.md#boundaries-and-open-questions).
+can leave out. D-44 covers cloud sessions, where an agent may commit first.
 
 ### D-43 — Trails uses Trails
 
@@ -473,6 +472,17 @@ is an [open question](../../SPEC.md#boundaries-and-open-questions).
 
 The [recording check](../../spec/recording-check.md) turns recording on here as
 soon as capture works. Hints follow once they are built and reviewed.
+
+### D-44 — Cloud agents may push walks in three repos
+
+`2026-12-31` · Reif
+
+> "yes, cloud agents can push walks in all three repos"
+
+The repos are Trails, ttrpg-library and core. Walks reach the remote before a
+person has looked at them, and review happens in the pull request. Otherwise
+most cloud work would be lost with its container. Any other repo decides for
+itself when it [sets up](../../spec/setup.md#cloud-sessions).
 
 ## Research recommendations
 
